@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>重置了没</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="ui.js"></script>
+</head>
+<body>
+<main id="surface">
+  <section id="mini" hidden>
+    <span class="grip" data-icon="grip"></span>
+    <button id="miniOpen" class="row" data-act="expand" title="展开重置了没">
+      <span id="miniRing"><b id="miniPercent"></b></span>
+      <span id="miniTime"></span><span data-icon="expand"></span>
+    </button>
+    <button id="miniClose" data-act="hide" data-icon="close" title="收回托盘" hidden></button>
+  </section>
+  <section id="card">
+    <div id="home">
+      <div class="sky">
+        <div class="scene"></div>
+        <header class="row">
+          <div class="row brand"><span class="mark" data-icon="mark"></span>重置了没<i></i><span>Codex</span></div>
+          <div class="row tools">
+            <button data-act="log" data-icon="history" title="重置日志"></button>
+            <button data-act="settingsPage" data-icon="gear" title="设置"></button>
+            <button data-act="compact" data-icon="minus" title="缩成悬浮条"></button>
+          </div>
+        </header>
+        <div id="headline">
+          <div id="label"></div>
+          <div id="timer" class="row digits"></div>
+          <div id="date" class="row"><span data-icon="clock"></span><span id="target"></span></div>
+        </div>
+      </div>
+      <div class="bottom">
+        <div id="alert" role="status">
+          <div class="row"><span data-icon="bell"></span><strong id="noticeTitle"></strong><span id="pending"></span></div>
+          <button class="clues" data-act="log" id="clues"></button>
+          <p id="noticeBody"></p>
+          <details id="quote"><summary>查看官方原文</summary><p id="originalText"></p></details>
+          <div class="row sourceLine"><span id="published"></span><button class="row textlink" data-act="original">原帖<span data-icon="external"></span></button></div>
+          <div class="ackActions">
+            <button class="primary row wide" id="ack" data-act="ack"><span data-icon="check"></span><span id="ackLabel"></span></button>
+            <button id="pinResult" data-act="pinResult" hidden>保留悬浮</button>
+          </div>
+        </div>
+        <div class="row quota" id="balanceRow">
+          <button data-act="balance" class="row"><span id="quotaLabel">查看个人余额</span><strong class="digits" id="percent"></strong></button>
+          <button class="row sync" data-act="usage">Codex 用量页<span data-icon="external"></span></button>
+        </div>
+        <div id="meter" role="meter" aria-label="剩余额度" hidden></div>
+        <div id="status" hidden></div>
+        <div class="row actions">
+          <button class="primary row" data-act="chat"><span data-icon="plus"></span><span id="chatLabel">新对话</span></button>
+          <div class="row preset" id="presetBox">
+            <button id="preset" class="row" data-act="togglePreset" aria-pressed="false"><span data-icon="check"></span><span id="presetName">仅本次用预设</span></button>
+            <button class="editPreset" data-act="presetPage" data-icon="down" title="配置一次性预设"></button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="panel" hidden>
+      <header class="row">
+        <button data-act="back" data-icon="back" title="返回"></button><h1 id="panelTitle">设置</h1>
+        <button data-act="back" data-icon="close" title="关闭"></button>
+      </header>
+      <section id="logPage" hidden>
+        <p class="logTop"><span id="roundCount"></span><span>北京时间 UTC+8</span></p>
+        <div id="history"></div>
+        <p id="logNote">重置前为最后一次有效读数，实际到账时间可能更早。</p>
+      </section>
+      <form id="settings" hidden>
+        <nav class="row">
+          <button type="button" data-tab="alerts">提醒</button>
+          <button type="button" data-tab="preset">对话预设</button>
+          <button type="button" data-tab="source">数据来源</button>
+        </nav>
+        <div class="pane" id="alertsTab">
+          <h2>预告倒计时变色阈值</h2>
+          <div class="row levels">
+            <label><i class="amber"></i>橙色<input required type="number" id="warn" min="2" max="99">%</label>
+            <label><i class="red"></i>红色<input required type="number" id="urgent" min="1" max="98">%</label>
+          </div>
+          <p>按原帖发布到预计重置的时间计算。变色和倒计时结束都不会另发消息。</p>
+          <label class="line">同时监听 Claude Code<input type="checkbox" id="claude"></label>
+          <label class="line">记录提醒时和重置前的额度<input type="checkbox" id="record"></label>
+          <label class="line">提醒时播放提示音<input type="checkbox" id="sound"></label>
+          <label class="line">登录系统时启动重置了没<input type="checkbox" id="login"></label>
+          <button class="row textlink" type="button" data-act="demo"><span data-icon="bell"></span>预览置顶提醒</button>
+        </div>
+        <div class="pane" id="presetTab" hidden>
+          <label class="line">显示一次性预设按钮<input type="checkbox" id="showPreset"></label>
+          <div class="option"><label><input type="checkbox" id="useModel">模型</label><select aria-label="模型" id="model"></select></div>
+          <div class="option"><label><input type="checkbox" id="useEffort">思考等级</label><select aria-label="思考等级" id="effort"></select></div>
+          <div class="option"><label><input type="checkbox" id="useSpeed">速度</label><select aria-label="速度" id="speed"></select></div>
+          <p id="modelState"></p>
+          <p id="cost"></p>
+          <div class="line folder"><button type="button" data-act="folder" class="row textlink"><span data-icon="folder"></span><span id="folderLabel"></span></button>
+            <button type="button" class="link" data-act="clearFolder">还原</button></div>
+          <p>勾选要覆盖的项。收到提醒后，选中「仅本次用预设」再点新对话。预设只用于这一次终端会话。</p>
+        </div>
+        <div class="pane" id="sourceTab" hidden>
+          <h2>官方额外重置</h2>
+          <p>核对官方 X 原帖后才提醒。启用余额记录时，只在 Codex 提醒时及预告期间读取本机额度。</p>
+          <div class="line"><button class="row textlink" type="button" data-act="whenreset">WhenReset<span data-icon="external"></span></button><span id="latestChecked"></span></div>
+          <div class="line"><button class="row textlink" type="button" data-act="wire">QuotaWire<span data-icon="external"></span></button><span id="wireChecked"></span></div>
+          <p id="sourceStatus"></p>
+          <button class="textlink row" type="button" data-act="log"><span data-icon="history"></span>查看重置日志</button>
+          <p class="credits">历史档案来自 <button type="button" data-act="codexArchive">codex-resets.com</button> 和 <button type="button" data-act="claudeArchive">claude-resets.com</button></p>
+        </div>
+        <footer class="row">
+          <button type="button" class="link" data-act="quit">退出重置了没</button>
+          <button type="submit" class="primary">保存设置</button>
+        </footer>
+      </form>
+    </div>
+    <div id="toast" hidden role="status"></div>
+  </section>
+</main>
+</body>
+</html>

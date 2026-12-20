@@ -1,0 +1,121 @@
+name: Build desktop release
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+      - run: npm test
+      - if: github.ref_type == 'tag'
+        run: node -e "if(process.env.GITHUB_REF_NAME !== 'v'+require('./package.json').version) process.exit(1)"
+  build:
+    needs: validate
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            target: mac
+            platform: macOS-arm64
+          - runner: windows-2025
+            target: win
+            platform: Windows-x64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+      - run: npm ci --no-audit --no-fund
+      - run: npm --prefix preview ci --no-audit --no-fund
+      - run: npm run package -- ${{ matrix.target }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: desktop-${{ matrix.platform }}
+          path: dist/ResetYet-*-${{ matrix.platform }}.zip
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+  assemble:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          pattern: desktop-*
+          merge-multiple: true
+          path: dist
+      - run: for file in dist/*.zip; do unzip -tq "$file"; done
+        shell: bash
+      - run: npm run release:prepare
+        env:
+          YUKE_DOWNLOAD_BASE: ${{ vars.YUKE_DOWNLOAD_BASE }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: release-metadata
+          path: dist/release/
+          if-no-files-found: error
+          retention-days: 7
+  publish:
+    needs: assemble
+    if: github.event_name == 'push' && github.ref_type == 'tag' && (vars.YUKE_COS_ENABLED == 'true' || vars.YUKE_SERVER_DOWNLOADS_ENABLED == 'true')
+    concurrency: yuke-downloads
+    environment: downloads
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      YUKE_TAG: ${{ github.ref_name }}
+      YUKE_DOWNLOAD_BASE: ${{ vars.YUKE_DOWNLOAD_BASE }}
+    steps:
+      - if: vars.YUKE_COS_ENABLED == 'true' && vars.YUKE_SERVER_DOWNLOADS_ENABLED == 'true'
+        run: echo "Select only one download backend." && exit 1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          pattern: desktop-*
+          merge-multiple: true
+          path: dist
+      - if: vars.YUKE_SERVER_DOWNLOADS_ENABLED == 'true'
+        run: bash deploy/site.sh downloads
+        env:
+          SITE_HOST: ${{ secrets.SITE_HOST }}
+          SITE_PORT: ${{ secrets.SITE_PORT }}
+          SITE_USER: ${{ secrets.SITE_USER }}
+          SITE_SSH_KEY: ${{ secrets.SITE_SSH_KEY }}
+          SITE_KNOWN_HOSTS: ${{ secrets.SITE_KNOWN_HOSTS }}
+      - if: vars.YUKE_COS_ENABLED == 'true'
+        run: npm --prefix deploy ci --ignore-scripts --no-audit --no-fund
+      - if: vars.YUKE_COS_ENABLED == 'true'
+        run: node deploy/release.cjs publish
+        env:
+          YUKE_PUBLISH: 'true'
+          COS_BUCKET: ${{ secrets.COS_BUCKET }}
+          COS_REGION: ${{ secrets.COS_REGION }}
+          COS_SECRET_ID: ${{ secrets.COS_SECRET_ID }}
+          COS_SECRET_KEY: ${{ secrets.COS_SECRET_KEY }}

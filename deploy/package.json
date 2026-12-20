@@ -1,0 +1,9 @@
+{
+  "name": "yuke-release-tools",
+  "private": true,
+  "version": "1.0.0",
+  "description": "腾讯云 COS 发布任务的独立依赖",
+  "dependencies": {
+    "cos-nodejs-sdk-v5": "3.0.0"
+  }
+}

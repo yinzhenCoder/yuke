@@ -1,0 +1,65 @@
+'use strict';
+const {app}=require('electron');
+const {openGuide,registerGuide}=require('../desktop/guide.cjs');
+const {setTimeout:wait}=require('node:timers/promises');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const out=path.resolve('.tmp/screens');
+fs.mkdirSync(out,{recursive:true});
+app.setPath('userData',fs.mkdtempSync(path.resolve('.tmp/guide-')));
+app.dock?.hide();
+registerGuide();
+async function test(){
+  const win=openGuide({show:false});
+  const web=win.webContents;
+  const run=code=>web.executeJavaScript(code);
+  const errors=[];
+  web.on('console-message',event=>{if(event.level==='error'){errors.push(event.message);console.log(event.message.slice(0,140));}});
+  web.on('did-fail-load',(_e,code,description,url)=>console.log('failed',code,description,url));
+  const shot=async name=>{
+    await wait(380);
+    const page=await web.capturePage();
+    fs.writeFileSync(path.join(out,name+'.png'),page.toPNG());
+    fs.writeFileSync(path.join(out,name+'-small.png'),page.resize({width:name==='guide-mobile'?400:1050}).toPNG());
+    const size=await run('[document.body.scrollWidth,innerWidth,document.title]');
+    console.log(name,size);
+    assert.ok(size[0]<=size[1]+1);
+  };
+  await new Promise(resolve=>web.once('did-finish-load',resolve));
+  await wait(500);
+  await shot('guide');
+  assert.equal(await run('document.querySelectorAll(".sceneButtons button").length'),5);
+  await run('document.querySelector(".sceneButtons button").click()');
+  assert.match(await run('document.querySelector(".appShot img").src'),/alert\./);
+  await run('document.querySelector(".logChoices button:nth-child(2)").click(); document.querySelector(".rounds").scrollIntoView()');
+  await wait(600);
+  await shot('guide-log');
+  assert.match(await run('document.querySelector(".roundArt img").src'),/log\./);
+  win.setContentSize(390,844);
+  await run('window.scrollTo({top:0,behavior:"instant"})');
+  await shot('guide-mobile');
+  win.setContentSize(1200,850);
+  await run('document.querySelector(".start").click()');
+  await wait(600);
+  await shot('guide-start');
+  assert.ok(await run('!!document.querySelector(".vp-doc h1")'));
+  await run('document.querySelector(".guideShot > button").click()');
+  assert.ok(await run('!!document.querySelector("dialog[open]")'));
+  await run('document.querySelector("dialog[open]").close();document.querySelector(".DocSearch-Button").click()');
+  await wait(500);
+  await run('const input=document.querySelector("#localsearch-input"); input.value="悬浮";input.dispatchEvent(new Event("input",{bubbles:true}))');
+  await wait(600);
+  await shot('guide-search');
+  assert.ok(await run('!!document.querySelector("#localsearch-list li")'));
+  for(const key of ['start','alerts','history','presets','sources','faq']){
+    await win.loadURL('yuke-help://local/guide/'+key+'.html');
+    await wait(150);
+    const info=await run('Promise.all(Array.from(document.querySelectorAll(".vp-doc img")).map(async i=>{i.loading="eager";await i.decode();return i.naturalWidth>0}))');
+    assert.ok(info.every(Boolean));
+    assert.ok(await run('!!document.querySelector(".vp-doc h1")'));
+  }
+  assert.deepEqual(errors,[]);
+  console.log('Guide OK');
+}
+app.whenReady().then(test).then(()=>app.quit(),e=>{console.error(e);app.exit(1)});

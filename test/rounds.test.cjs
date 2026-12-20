@@ -1,0 +1,50 @@
+'use strict';
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const {groupRounds}=require('../desktop/rounds.cjs');
+const feed=require('../desktop/whenreset.cjs');
+const quota=require('../desktop/quota.cjs');
+const hour=3600000;
+const event=(id,kind,h,more={})=>({id,kind,posted:h*hour,product:'Codex',...more});
+const plan=event('p','plan',5,{at:12*hour});
+const confirmed=event('c','confirmed',10);
+const card=event('k','card',10);
+test('pending and overdue rounds have no synthetic result, original posts remain immutable',()=>{
+  const before=groupRounds([plan],8*hour);
+  assert.equal(before[0].late,false);
+  assert.equal(before[0].result,null);
+  assert.equal(groupRounds([plan],13*hour)[0].late,true);
+  assert.equal(groupRounds([plan],13*hour)[0].result,null);
+  assert.equal(plan.late,undefined);
+});
+test('matches by original time, even with reversed discovery and intervening products',()=>{
+  const other=event('claude','confirmed',7,{product:'Claude Code'});
+  const rounds=groupRounds([confirmed,other,plan]);
+  assert.equal(rounds.length,2);
+  assert.equal(rounds[0].result.id,confirmed.id);
+  assert.equal(rounds[0].plan.id,plan.id);
+  assert.equal(rounds[1].plan,null);
+  assert.equal(groupRounds([plan,event('late','confirmed',49)]).length,2);
+});
+test('new plans and repeated results cannot be attached to an already closed round',()=>{
+  const newer=event('p2','plan',6);
+  const groups=groupRounds([plan,confirmed,newer,event('c2','confirmed',11)]);
+  assert.deepEqual(groups.map(g=>[g.plan?.id,g.result?.id]),[[undefined,'c2'],['p2','c'],['p',undefined]]);
+  assert.ok(groups[2].superseded);
+});
+test('card announcements wait for issue and never trigger automatic balance sampling',()=>{
+  const pre=feed.classify({...plan,author:'thsottiaux'},'We will give everyone a banked reset tomorrow by 4pm PST.');
+  assert.equal(pre.kind,'plan');
+  assert.equal(pre.cardPlan,true);
+  assert.equal(feed.classify({...card,author:'thsottiaux'},'Banked reset is online.').kind,'card');
+  const w={...feed.init(),started:hour,recent:[card,pre],floating:pre};
+  quota.begin(w,pre.id,6*hour);
+  assert.equal(quota.due(w,7*hour),undefined);
+  feed.enqueue(w,card,11*hour);
+  assert.equal(w.floating,null);
+  assert.deepEqual(w.queue.map(e=>e.id),['k']);
+  assert.equal(groupRounds(w.recent).length,1);
+  assert.equal(groupRounds([pre,confirmed]).length,2);
+  assert.equal(groupRounds([{...plan,text:'Automatic reset tomorrow'},card]).length,2);
+  assert.equal(groupRounds([plan,card]).length,1);
+});

@@ -1,0 +1,28 @@
+{
+  "name": "yuke-quota",
+  "productName": "重置了没",
+  "version": "1.2.0",
+  "private": true,
+  "license": "MIT",
+  "repository": "github:yinzhenCoder/yuke",
+  "description": "Codex 额度倒计时与桌面提醒",
+  "main": "desktop/main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "docs:build": "npm --prefix preview run build",
+    "docs:serve": "npm --prefix preview run serve",
+    "site:build": "node deploy/website.cjs",
+    "release:prepare": "node deploy/release.cjs prepare",
+    "release:stage": "node deploy/release.cjs stage",
+    "prepackage": "npm run docs:build",
+    "test:guide": "electron scripts/guide-test.cjs",
+    "test": "node --test test/*.test.cjs",
+    "package": "node scripts/package.cjs",
+    "check:account": "node scripts/check-account.cjs",
+    "test:ui": "electron scripts/ui-test.cjs"
+  },
+  "devDependencies": {
+    "@electron/packager": "18.3.6",
+    "electron": "45.8.2"
+  }
+}

@@ -1,0 +1,31 @@
+# 公告来源与隐私
+
+「重置了没」使用两个公开渠道发现线索，再通过 X 的公开嵌入接口核对原帖 ID、作者和正文。只有识别为官方额外重置预告、确认或发卡公告的消息才会触发提醒。
+
+## 检查频率
+
+| 公开来源 | 默认检查间隔 | 关注内容 |
+| --- | --- | --- |
+| [WhenReset 最新接口](https://whenreset.app/api/v1/latest.json) | 5 分钟 | Codex，以及可选的 Claude Code 最新事件和明确预告 |
+| [QuotaWire 订阅](https://quotawire.com/feed.xml) | 15 分钟 | Codex 额外重置线索 |
+| 官方 X 原帖 | 出现新线索时 | 核实发布者和消息内容 |
+
+在 **设置 → 数据来源** 可查看上次成功检查的时间。手动点“查额度重置”也遵守检查间隔。
+
+<Shot name="sources" caption="来源检查时间和核实状态。单个来源不可用时，另一个来源仍可继续检查。" />
+
+Codex 关注 [@thsottiaux](https://x.com/thsottiaux) 和 [@OpenAIDevs](https://x.com/OpenAIDevs)。Claude Code 关注 [@ClaudeDevs](https://x.com/ClaudeDevs)。「重置了没」不持续扫描 X 账号的全部内容。聚合站未收录、无法访问原帖或本地规则没能识别特定措辞时，可能延迟或漏报。
+
+同一原帖在弹窗成功显示后去重。一轮里的预告和结果可各提醒一次。个人的 5 小时或每周周期、历史推算、网友反馈和余额变化都不会触发公告提醒。
+
+## 一轮真实案例
+
+本机从 QuotaWire 获取了两条线索。核对 [12 月 19 日预告](https://x.com/thsottiaux/status/2134162240869916889) 后，显示预计北京时间 12 月 20 日 08:00 前重置。随后 [12 月 20 日 06:21 发布的确认](https://x.com/thsottiaux/status/2134413765903069224) 让同一轮显示为“已生效”。两条时间和原帖都保留在日志里。
+
+[WhenReset 的来源说明](https://whenreset.app/api/)注明，早期历史档案来自 [codex-resets.com](https://codex-resets.com/) 和 [claude-resets.com](https://claude-resets.com/)。
+
+## 数据保存在哪里
+
+「重置了没」把设置、原帖、通知去重标记和已采集的额度保存在本机的 state.json 文件中。macOS 默认位于 `~/Library/Application Support/重置了没/`，Windows 通常位于 `%APPDATA%\重置了没\`。从旧版升级时，会沿用已有的“余刻”数据目录。若 Codex 提供账户 ID，「重置了没」会保存其摘要来区分账号。若未提供，则无法识别切号。
+
+「重置了没」不把个人余额、模型配置或聊天内容发给公告站。自动检查不调用模型。个人额度通过本机已登录的 Codex 读取，平时不会自动读取。可在 **设置 → 提醒** 关闭后续记录。手动点击余额仍可查询当次读数。

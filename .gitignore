@@ -1,0 +1,16 @@
+.DS_Store
+node_modules/
+dist/
+.tmp/
+*.log
+preview/.vitepress/cache/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.mobileprovision
+state.json
+.npmrc

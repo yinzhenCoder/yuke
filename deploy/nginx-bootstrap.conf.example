@@ -1,0 +1,10 @@
+# Use only until Certbot has issued a certificate for both names.
+server {
+    listen 80;
+    server_name reset.msfpswlai.cn dl.msfpswlai.cn;
+    location ^~ /.well-known/acme-challenge/ {
+        root /var/www/yuke-acme;
+        try_files $uri =404;
+    }
+    location / { return 503; }
+}
