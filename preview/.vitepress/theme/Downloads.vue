@@ -44,4 +44,8 @@ onMounted(async()=>{
 .binaryLinks small{opacity:.8;font-size:12px;font-weight:400}
 .releaseLinks .more,.releaseLinks details{font-size:12px;line-height:1.8;color:var(--vp-c-brand-1);margin-top:7px}
 .releaseLinks summary{cursor:pointer}
+@media (max-width:480px) {
+  .binaryLinks a{min-width:166px;padding:10px;font-size:13px}
+  .binaryLinks a span{white-space:nowrap}
+}
 </style>
