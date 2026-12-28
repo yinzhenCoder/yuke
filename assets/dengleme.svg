@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <title>蹬了么</title>
+  <defs>
+    <linearGradient id="fur" x1="70" y1="24" x2="41" y2="112" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ecfff1"/><stop offset=".46" stop-color="#a2ffd9"/><stop offset="1" stop-color="#44dfba"/>
+    </linearGradient>
+    <linearGradient id="ear" x1="18" y1="28" x2="71" y2="50" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#96fdd1"/><stop offset="1" stop-color="#29bf9f"/>
+    </linearGradient>
+    <linearGradient id="sun" x2="0" y2="1">
+      <stop stop-color="#fff6b4"/><stop offset="1" stop-color="#ffbd62"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#ear)" d="M65 49C54 34 31 28 20 31C15 32 16 37 21 41C31 50 46 53 61 54Z"/>
+  <path fill="url(#fur)" fill-rule="evenodd" d="
+    M57 47
+    Q63 46 68 43
+    C55 37 42 24 41 16
+    C40 10 45 9 52 12
+    Q72 19 82 36
+    C97 31 106 38 112 46
+    C117 52 121 52 117 58
+    C113 65 103 66 95 66
+    Q85 68 81 75
+    L100 71
+    C111 69 114 79 105 84
+    L79 96
+    C73 99 68 99 64 97
+    Q54 109 36 106
+    L17 116
+    C9 120 4 111 10 105
+    L22 93
+    C10 67 30 49 57 47Z
+    M46 61A17 17 0 1 0 46 95A17 17 0 1 0 46 61Z
+    M99 44A3.65 3.65 0 1 0 99 51.3A3.65 3.65 0 1 0 99 44Z"/>
+  <path d="M46 68V78L54 82" fill="none" stroke="url(#fur)" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path fill="url(#sun)" d="M103 4Q104 4 105 7C107 14 108 15 115 17Q120 18.5 115 20C108 22 107 23 105 30Q103 35 101 30C99 23 98 22 91 20Q86 18.5 91 17C98 15 99 14 101 7Q102 4 103 4Z"/>
+</svg>

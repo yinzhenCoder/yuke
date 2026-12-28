@@ -59,6 +59,9 @@ async function run() {
   await check(); await wait(200);
   assert.ok(win.isVisible());
   await shot('alert');
+  assert.equal(await exec('document.title'),require('../package.json').productName);
+  assert.ok(await exec('document.querySelector(".brand .mark").naturalWidth > 0'));
+  assert.ok((await exec('document.querySelector(".brand").textContent')).includes(require('../package.json').productName));
   await click('[data-act=log]');
   assert.match(await exec('document.getElementById("history").textContent'),/等待官方确认预计 12\/20 08:00 前/);
   await click('[data-act=back]');

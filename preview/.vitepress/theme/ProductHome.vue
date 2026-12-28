@@ -1,12 +1,13 @@
 <script setup>
 import {ref,computed} from 'vue'
+import {version} from '../../../package.json'
 import {shot} from './shots.js'
 const scenes=[
  ['alert','预告弹窗','有了明确的预告时间，点确认就能保留倒计时。'],
  ['mini','悬浮倒计时','圆环显示上次读到的余额，右侧显示距预告时间还有多久。'],
  ['delivered','生效确认','官方确认后弹窗再次出现。可以收回托盘，也可以保留悬浮。'],
  ['result-mini','生效悬浮','小窗保留确认时间和余额快照。点右侧 × 即可收起。'],
- ['card','重置卡','示例发卡公告。是否用卡由你决定，「重置了没」不会替你领取或使用。']
+ ['card','重置卡','示例发卡公告。是否用卡由你决定，「蹬了么」不会替你领取或使用。']
 ]
 const logs=[
  ['waiting','等待确认','预告下方留出结果的位置。时间到了仍未收到原帖确认，就继续等待。'],
@@ -26,7 +27,7 @@ const features=[
 <main class="product">
   <section class="intro">
     <div class="introCopy">
-      <div class="platforms"><span>重置了没 1.2</span>macOS &nbsp; / &nbsp; Windows</div>
+      <div class="platforms"><span>蹬了么 {{ version }}</span>macOS &nbsp; / &nbsp; Windows</div>
       <h1>额度重置时<br><em>在桌面提醒你</em></h1>
       <p>跟踪 Codex 和 Claude Code 的官方额外重置公告。有预告时显示悬浮倒计时，官方确认后再提醒一次。</p>
       <div class="actions">
@@ -70,6 +71,6 @@ const features=[
       </a>
     </div>
   </section>
-  <footer><span>重置了没 · 桌面额度重置提醒</span><a href="/guide/sources.html">公告来源与隐私</a><a href="/guide/faq.html">常见问题</a></footer>
+  <footer><span>蹬了么 · 桌面额度重置提醒</span><a href="/guide/sources.html">公告来源与隐私</a><a href="/guide/faq.html">常见问题</a></footer>
 </main>
 </template>

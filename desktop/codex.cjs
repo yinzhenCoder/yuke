@@ -4,6 +4,7 @@ const os = require('node:os');
 const fs = require('node:fs');
 const { spawn, execFileSync } = require('node:child_process');
 const { createInterface } = require('node:readline');
+const { productName, version } = require('../package.json');
 
 function locateCodex() {
   const home = os.homedir();
@@ -95,7 +96,7 @@ async function readAccount(executable, { catalog = true, balance = true } = {}) 
     });
   }
   try {
-    await rpc('initialize', { clientInfo: { name: 'yuke', title: '重置了没', version: '1.2.0' }, capabilities: { experimentalApi: true } });
+    await rpc('initialize', { clientInfo: { name: 'yuke', title: productName, version }, capabilities: { experimentalApi: true } });
     send({ method: 'initialized' });
     const [limits, list] = await Promise.all([
       balance ? rpc('account/rateLimits/read') : null,

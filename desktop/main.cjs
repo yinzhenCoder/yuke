@@ -11,6 +11,8 @@ const {groupRounds} = require('./rounds.cjs');
 const {registerGuide,openGuide} = require('./guide.cjs');
 const mac = process.platform === 'darwin';
 const root = path.join(__dirname, '..');
+const { productName } = require('../package.json');
+const { profileDirectory } = require('./profile.cjs');
 
 function boot(test) {
   const dir = test?.dir ?? app.getPath('userData');
@@ -47,7 +49,7 @@ function boot(test) {
     width: 368, height: 346, frame: false, transparent: true, alwaysOnTop: true,
     resizable: false, maximizable: false, fullscreenable: false, skipTaskbar: true,
     show: false, hasShadow: false, backgroundColor: '#00000000', autoHideMenuBar: true,
-    title: '重置了没', webPreferences: {
+    title: productName, webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'), contextIsolation: true,
       sandbox: true, nodeIntegration: false, backgroundThrottling: false
     }
@@ -132,7 +134,7 @@ function boot(test) {
       shownId = alert.id;
       reveal();
     } else if (!alert) shownId = null;
-    tray?.setToolTip('重置了没 · ' + (alert?.title || (watch.errors.length ? watch.errors.join(' · ') : '正在监听官方额外重置')));
+    tray?.setToolTip(productName + ' · ' + (alert?.title || (watch.errors.length ? watch.errors.join(' · ') : '正在监听官方额外重置')));
   }
   function onRendered(id) {
     const event = watch.queue[0];
@@ -382,7 +384,7 @@ function boot(test) {
       { label: '重置日志', click: () => { expand(); win.webContents.send('show-log'); } },
       { label: '使用说明', click: () => openGuide() },
       { label: '隐藏悬浮窗', click:hide },
-      { type:'separator' },{ label:'退出重置了没', click:()=>app.quit() }
+      { type:'separator' },{ label:'退出'+productName, click:()=>app.quit() }
     ]));
     if (!mac) tray.on('click',expand);
     function wake() { publish(); void heartbeat(); }
@@ -395,12 +397,10 @@ function boot(test) {
 }
 if (require.main === module) {
   registerGuide();
-  app.setName('重置了没');
-  // Keep the local history and single-instance lock of installations before the rename.
-  const previousDir = path.join(app.getPath('appData'), '余刻');
-  if (!fs.existsSync(path.join(app.getPath('userData'), 'state.json')) && fs.existsSync(path.join(previousDir,'state.json'))) {
-    app.setPath('userData',previousDir);
-  }
+  app.setName(productName);
+  const current = app.getPath('userData');
+  const profile = profileDirectory(current, app.getPath('appData'));
+  if (profile !== current) app.setPath('userData',profile);
   if (!app.requestSingleInstanceLock()) app.quit();
   else {
     if (mac) app.dock?.hide();

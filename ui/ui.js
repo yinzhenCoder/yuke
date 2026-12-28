@@ -3,7 +3,6 @@ const $ = id => document.getElementById(id);
 const api = window.yuke;
 const paths = {
   history:'M3 11a9 9 0 1 1 2 7m-2-13v6h6m3-4v5l3 2',
-  mark:'M20.8 11a9 9 0 1 1-9-8m.2 4v5l3 2m3-13q0 4 4 4-4 0-4 4 0-4-4-4 4 0 4-4Z',
   gear:'M10 3h4l.6 2.1 2 .9 2.1-1 2.6 3.6-1.6 1.9.1 2.4 1.6 1.9-2.4 3.8-2.5-.6-1.8 1-.6 2h-4.2L9 18.8l-2-1-2.2.7-2.3-3.8L4 13v-2.3L2.5 9 5 5l2.2 1L9 5.1ZM15.3 12a3.3 3.3 0 1 1-6.6 0 3.3 3.3 0 0 1 6.6 0',
   refresh:'M20.5 10a8.6 8.6 0 0 0-15-3.8L3 9m0-5v5h5m-4.5 5a8.6 8.6 0 0 0 15 3.8L21 15m0 5v-5h-5',
   minus:'M5 12h14', down:'m6 9 6 6 6-6', plus:'M5 12h14m-7-7v14',
@@ -251,7 +250,7 @@ function render(next) {
   historyView(next.rounds);
   presetUI();
   $('folderLabel').textContent = prefs.folder ? prefs.folder.split(/[\\/]/).pop() || prefs.folder : '选择会话工作目录';
-  $('folderLabel').title = prefs.folder || '默认在重置了没的独立目录启动';
+  $('folderLabel').title = prefs.folder || '默认在蹬了么的独立目录启动';
   document.querySelector('[data-act=clearFolder]').hidden = !prefs.folder;
   if (page==='settings' && changedCatalog) fillModels();
   fit();

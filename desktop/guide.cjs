@@ -34,7 +34,7 @@ function openGuide({show=true}={}) {
     });
   }
   const win=guide=new BrowserWindow({
-    width:1200,height:850,minWidth:370,minHeight:480,title:'重置了没 · 使用说明',show:false,
+    width:1200,height:850,minWidth:370,minHeight:480,title:'蹬了么 · 使用说明',show:false,
     autoHideMenuBar:true,backgroundColor:'#fcfdfa',
     webPreferences:{session:docs,nodeIntegration:false,contextIsolation:true,sandbox:true}
   });

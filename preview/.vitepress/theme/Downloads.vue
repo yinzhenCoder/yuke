@@ -21,8 +21,8 @@ onMounted(async()=>{
 })
 </script>
 <template>
-<section class="releaseLinks" v-if="current" aria-label="下载重置了没">
-  <h3>下载重置了没 {{ current.version }}</h3>
+<section class="releaseLinks" v-if="current" aria-label="下载蹬了么">
+  <h3>下载蹬了么 {{ current.version }}</h3>
   <div class="binaryLinks">
     <a v-for="[key,label] of platforms" :key="key" :href="current.downloads[key].url">
       <span>{{ label }} ↓</span>

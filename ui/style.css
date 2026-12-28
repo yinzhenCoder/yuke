@@ -23,8 +23,7 @@ svg{display:block;width:17px;height:17px;flex:none}
 #surface.hasAlert #card:after{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--accent) 65%,transparent)}
 header{justify-content:space-between;height:49px;padding:6px 13px 0 19px;-webkit-app-region:drag}
 .brand{font-size:15px;gap:7px;font-weight:620}
-.brand .mark{color:var(--mint)}
-.mark svg{width:21px;height:21px}
+.brand .mark{display:block;flex:none;pointer-events:none}
 .brand i{width:1px;height:12px;background:#ffffff32;margin:0 2px 0 3px}
 .brand span:last-child{color:#cedadc;font-size:13px;letter-spacing:.1px;font-weight:500}
 .tools{gap:1px}

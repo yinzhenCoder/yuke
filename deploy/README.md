@@ -1,12 +1,12 @@
 # 官网与下载部署
 
-「重置了没」的官网和下载都是静态文件。用户电脑直接向公告来源发起请求，网站不负责监听和推送，也不接收个人额度。官网可独立更新，发布安装包时才更新下载清单。
+「蹬了么」的官网和下载都是静态文件。用户电脑直接向公告来源发起请求，网站不负责监听和推送，也不接收个人额度。官网可独立更新，发布安装包时才更新下载清单。
 
 | 用途 | 地址 | Nginx 目录 |
 | --- | --- | --- |
 | 官网与指南 | [reset.msfpswlai.cn](https://reset.msfpswlai.cn/) | `/srv/yuke/current` 指向某个 `releases/` 子目录 |
 | 下载清单 | [dl.msfpswlai.cn/reset/latest.json](https://dl.msfpswlai.cn/reset/latest.json) | `/srv/yuke/downloads/reset/latest.json` |
-| 版本文件 | `https://dl.msfpswlai.cn/reset/v1.2.0/` 下的 ZIP 和 SHA256SUMS.txt | `/srv/yuke/downloads/reset/v1.2.0/` |
+| 版本文件 | `https://dl.msfpswlai.cn/reset/v1.2.1/` 下的 ZIP 和 SHA256SUMS.txt | `/srv/yuke/downloads/reset/v1.2.1/` |
 
 ## 本地构建
 

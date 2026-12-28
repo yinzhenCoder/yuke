@@ -39,6 +39,24 @@ async function board(name,width,height,body){
   win.destroy();
 }
 app.whenReady().then(async()=>{
-  await board('notification',820,565,img('delivered')+'<section><small>重置了没　/　桌面提醒</small><h1>从预告到重置生效</h1><article><h2>预告后 · 悬浮倒计时</h2>'+img('mini')+'<p>圆环显示剩余额度，右侧显示离预告时间还有多久。</p></article><article><h2>生效后 · 可选保留悬浮</h2>'+img('result-mini')+'<p>显示确认帖的发布时间和个人余额快照。<br>点 × 收起，回到后台监听。</p></article><footer>界面截图 · 余额为模拟数据 · 北京时间</footer></section>');
+  const icon=pathToFileURL(path.resolve('preview/public/dengleme.svg')).href;
+  const tray=pathToFileURL(path.resolve('assets/trayTemplate@2x.png')).href;
+  await board('brand',780,470,`
+    <style>
+      body{background:radial-gradient(ellipse 72% 100% at 88% 100%,#8fcdb8,transparent),linear-gradient(117deg,#f3f6ee,#d2eee3);gap:74px}
+      .identity{width:235px;text-align:center}
+      .identity img{width:156px;height:156px;margin:0 auto 27px;filter:drop-shadow(0 14px 14px #00362b24)}
+      .identity h1{font-size:40px;letter-spacing:2px;margin:0 0 6px;font-weight:700;color:#0a3735}
+      .identity p{font-size:15px;letter-spacing:1px}
+      .status{display:inline-flex;gap:12px;align-items:center;margin-top:27px;padding:8px 15px;border-radius:16px;background:#ffffff8f;color:#234642;font-size:13px;font-weight:500}
+      .status img{width:17px;height:17px;margin:0;filter:none}
+      .panel img{width:292px;filter:drop-shadow(0 14px 18px #00383024)}
+    </style>
+    <div class="identity">
+      <img src="${icon}"><h1>蹬了么</h1><p>桌面额度重置提醒</p>
+      <div class="status"><img src="${tray}">macOS　/　Windows</div>
+    </div>
+    <div class="panel">${img('alert')}</div>`);
+  await board('notification',820,565,img('delivered')+'<section><small>蹬了么　/　桌面提醒</small><h1>从预告到重置生效</h1><article><h2>预告后 · 悬浮倒计时</h2>'+img('mini')+'<p>圆环显示剩余额度，右侧显示离预告时间还有多久。</p></article><article><h2>生效后 · 可选保留悬浮</h2>'+img('result-mini')+'<p>显示确认帖的发布时间和个人余额快照。<br>点 × 收起，回到后台监听。</p></article><footer>界面截图 · 余额为模拟数据 · 北京时间</footer></section>');
   await board('rounds',810,463,'<figure><h2>预告后，等待官方确认</h2>'+img('waiting')+'</figure><figure><h2>确认后，更新同一轮记录</h2>'+img('log')+'</figure>');
 }).then(()=>app.quit(),e=>{console.error(e);app.exit(1)});

@@ -9,13 +9,13 @@ const guide=[
 ]
 export default defineConfig({
   lang:'zh-CN',
-  title:'重置了没',
+  title:'蹬了么',
   description:'Codex 与 Claude Code 官方额外额度重置的桌面提醒工具。了解通知、悬浮倒计时、重置日志与一次性对话预设。',
   appearance:{initialValue:'light'},
-  head:[['link',{rel:'icon',href:'/yuke.svg'}]],
+  head:[['link',{rel:'icon',href:'/dengleme.svg'}]],
   themeConfig:{
     socialLinks:[{icon:'github',link:'https://github.com/yinzhenCoder/yuke'}],
-    logo:'/yuke.svg',siteTitle:'重置了没',
+    logo:'/dengleme.svg',siteTitle:'蹬了么',
     nav:[
       {text:'产品功能',link:'/',activeMatch:'^/$'},
       {text:'使用指南',link:'/guide/start',activeMatch:'^/guide/(?!faq)'},

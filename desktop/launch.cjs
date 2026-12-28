@@ -29,7 +29,7 @@ async function openPreset(exe, models, prefs, dataDir) {
   if (!prefs.folder) await fs.mkdir(cwd, { recursive: true });
   if (!await fs.stat(cwd).then(d => d.isDirectory()).catch(() => false)) throw Error('请在设置中重新选择工作目录。');
   if (process.platform === 'darwin') {
-    const script = path.join(dataDir, '重置了没-' + randomUUID() + '.command');
+    const script = path.join(dataDir, '蹬了么-' + randomUUID() + '.command');
     await fs.writeFile(script, terminalScript(exe, cwd, args), { flag: 'wx', mode: 0o700 });
     try {
       await run('/usr/bin/open', ['-a', 'Terminal', script]);
