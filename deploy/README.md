@@ -6,7 +6,8 @@
 | --- | --- | --- |
 | 官网与指南 | [reset.msfpswlai.cn](https://reset.msfpswlai.cn/) | `/srv/yuke/current` 指向某个 `releases/` 子目录 |
 | 下载清单 | [dl.msfpswlai.cn/reset/latest.json](https://dl.msfpswlai.cn/reset/latest.json) | `/srv/yuke/downloads/reset/latest.json` |
-| 版本文件 | `https://dl.msfpswlai.cn/reset/v1.2.1/` 下的 ZIP 和 SHA256SUMS.txt | `/srv/yuke/downloads/reset/v1.2.1/` |
+| 轻量版文件 | `https://dl.msfpswlai.cn/reset/lite/v1.2.1/` 下的 ZIP 和 SHA256SUMS.txt | `/srv/yuke/downloads/reset/lite/v1.2.1/` |
+| 原版文件 | `https://dl.msfpswlai.cn/reset/v1.2.1/` 下的 ZIP 和 SHA256SUMS.txt | `/srv/yuke/downloads/reset/v1.2.1/` |
 
 ## 本地构建
 
@@ -17,14 +18,17 @@ npm ci
 npm --prefix preview ci
 npm test
 npm run site:build
-npm run package
+npm run package:lite
+# 将两个平台各自构建的 ZIP 汇集到 dist/lite/ 后运行
 npm run release:stage
 ```
 
 - `dist/site/` 是线上版本，读取下载域名的清单。清单无效或缺少任一平台时，官网隐藏下载按钮。可用环境变量 `YUKE_DOWNLOAD_BASE` 指定其他 HTTPS 地址，路径以 `/reset` 结尾，官网与清单构建时使用同一值。
 - `npm run docs:build` 单独生成桌面应用的离线指南，打包脚本会自动执行。离线指南无需连接下载域名。
-- 在 Apple 芯片 Mac 上默认构建两个平台，Windows 默认仅构建 Windows 版。两份 ZIP 都要放在 `dist/` 才能运行 `release:stage`。它会生成 `dist/downloads/reset/`，包括清单、带版本号的目录、两份原包和校验文件。本地命令不会上传文件。
+- 使用 Rust 分别在 Apple 芯片 Mac 和 Windows x64 构建[轻量版](../README.md#构建轻量版)。将 `ResetYet-Lite-<版本>-macOS-arm64.zip` 和 `ResetYet-Lite-<版本>-Windows-x64.zip` 放在 `dist/lite/` 后运行 `release:stage`。生成的 `dist/downloads/reset/latest.json` 会指向 `lite/v<版本>/`，原版目录保持不变。本地命令不会上传文件。
 - Mac 版使用临时签名，尚未经过 Apple 公证。Windows x64 版未经签名。下载后可在解压前用 `shasum -a 256 文件名.zip` 或 PowerShell 的 `Get-FileHash -Algorithm SHA256 文件名.zip` 对照 SHA256SUMS.txt。
+
+官网默认展示清单中的轻量版，下载区另提供原版 1.2.1。更新已有下载站时，请先按 [Nginx 配置](nginx.conf.example) 加入轻量版路径并保留原版规则。原版 1.2.1 和轻量版 1.2.1 各有独立的校验文件。后续发布请递增版本号。
 
 ## 首次部署到 Linux
 
@@ -56,5 +60,5 @@ curl -fsSI -H 'Origin: https://reset.msfpswlai.cn' https://dl.msfpswlai.cn/reset
 
 - 官网使用 `website` 环境，版本发布使用 `downloads` 环境。按分支和版本标签限制部署来源。通过 SSH 部署的环境分别配置 Secrets，名称为 `SITE_HOST`、`SITE_USER`、`SITE_SSH_KEY` 和 `SITE_KNOWN_HOSTS`。可选 `SITE_PORT`，默认 22。使用仅能写项目目录的非 root 用户和专用部署密钥。主机公钥应通过可信渠道核对，服务器需提供 Bash、GNU tar、coreutils、flock、Python 3。保留本地管理密钥供管理员使用。
 - [官网工作流](../.github/workflows/site.yml)先构建并归档，再在独立目录解压，检查通过后切换软链接。回滚时将 `current` 切回保留的上一版目录。
-- [客户端工作流](../.github/workflows/release.yml)支持手动试构建。正式发布时先更新根目录版本和 [notes.json](notes.json)，提交后再推送相应的 `v主版本.次版本.修订号` 标签。工作流会核验版本、压缩包和下载文件，最后更新清单。已发布的版本不可覆盖。网站读取新清单即可显示新版，无需为下载链接再次构建。
+- [客户端工作流](../.github/workflows/release.yml)支持手动试构建。正式发布时先同步更新根目录版本、`lite/Cargo.toml`、两个锁文件和 [notes.json](notes.json)，提交后再推送相应的 `v主版本.次版本.修订号` 标签。工作流会核验版本、压缩包和下载文件，最后更新清单。已发布的版本不可覆盖。网站读取新清单即可显示新版，无需为下载链接再次构建。
 - 如果后续迁移到腾讯云 COS，先复制 `reset/` 下的全部对象，配置自定义域名、证书、清单跨域访问和公开读取。按 COS 提示配置下载域名的 CNAME，切换发布开关。为 `downloads` 环境单独配置 `COS_BUCKET`、`COS_REGION`、`COS_SECRET_ID` 和 `COS_SECRET_KEY`，权限仅覆盖所需目录。官网和客户端无需修改。

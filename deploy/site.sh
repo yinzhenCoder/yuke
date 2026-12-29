@@ -22,20 +22,20 @@ if [[ "${1:-}" == downloads ]]; then
   [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
   npm run release:stage
   # Keep each version immutable. An interrupted run may resume with identical files.
-  tar -cf - -C dist/downloads/reset "$tag" latest.json | run_remote "set -eu
+  tar -cf - -C dist/downloads/reset "lite/$tag" latest.json | run_remote "set -eu
     cd /srv/yuke
     umask 022
-    mkdir -p downloads/reset
+    mkdir -p downloads/reset/lite
     mkdir upload-$name
     cd upload-$name
     tar -xf - --no-same-owner
-    chmod 755 $tag
-    chmod 644 $tag/* latest.json
-    (cd $tag && sha256sum -c SHA256SUMS.txt)
-    if test -d ../downloads/reset/$tag; then
-      cmp $tag/SHA256SUMS.txt ../downloads/reset/$tag/SHA256SUMS.txt
+    chmod 755 lite/$tag
+    chmod 644 lite/$tag/* latest.json
+    (cd lite/$tag && sha256sum -c SHA256SUMS.txt)
+    if test -d ../downloads/reset/lite/$tag; then
+      cmp lite/$tag/SHA256SUMS.txt ../downloads/reset/lite/$tag/SHA256SUMS.txt
     else
-      mv -T $tag ../downloads/reset/$tag
+      mv -T lite/$tag ../downloads/reset/lite/$tag
     fi"
   node deploy/release.cjs verify
   # Compare numeric versions under a lock immediately before swapping the pointer.

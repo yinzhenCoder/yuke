@@ -6,6 +6,8 @@ const { spawn, execFileSync } = require('node:child_process');
 const { createInterface } = require('node:readline');
 const { productName, version } = require('../package.json');
 
+const { modelOptions } = require('./models.cjs');
+
 function locateCodex() {
   const home = os.homedir();
   const candidates = [];
@@ -104,13 +106,7 @@ async function readAccount(executable, { catalog = true, balance = true } = {}) 
     ]);
     return {
       limits,
-      models: list?.data?.filter(m => !m.hidden && /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,99}$/.test(m.model)).map(m => ({
-        id: m.model, name: m.displayName || m.model, preferred: m.isDefault,
-        efforts:(m.supportedReasoningEfforts || []).map(e=>e.reasoningEffort)
-          .filter(e=>/^(none|minimal|low|medium|high|xhigh|max|ultra)$/.test(e)),
-        defaultEffort:m.defaultReasoningEffort,
-        tiers: [...new Set([...(m.serviceTiers || []).map(s => s.id), ...(m.additionalSpeedTiers || [])])]
-      }))
+      models: modelOptions(list)
     };
   } finally {
     lines.close();

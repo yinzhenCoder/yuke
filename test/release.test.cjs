@@ -12,8 +12,9 @@ const latest='reset/latest.json';
 async function fixtures(t) {
   const dist=fs.mkdtempSync(path.join(os.tmpdir(),'resetyet-test-'));
   t.after(()=>fs.rmSync(dist,{recursive:true,force:true}));
+  fs.mkdirSync(path.join(dist,'lite'));
   for(const arch of ['macOS-arm64','Windows-x64'])
-    fs.writeFileSync(path.join(dist,'ResetYet-'+version+'-'+arch+'.zip'),Buffer.concat([Buffer.from([80,75,3,4]),Buffer.from(arch)]));
+    fs.writeFileSync(path.join(dist,'lite','ResetYet-Lite-'+version+'-'+arch+'.zip'),Buffer.concat([Buffer.from([80,75,3,4]),Buffer.from(arch)]));
   return {dist,bundle:await prepare({dist})};
 }
 
@@ -44,15 +45,24 @@ function cloud() {
 test('two self-hosted downloads and checksum file match the public manifest',async t=>{
   const {bundle,dist}=await fixtures(t);
   assert.equal(defaultBase,'https://dl.msfpswlai.cn/reset');
+  assert.equal(bundle.manifest.edition,'lite');
+  const legacy=path.join(dist,'downloads/reset','v'+version);
+  fs.mkdirSync(legacy,{recursive:true});
+  fs.writeFileSync(path.join(legacy,'SHA256SUMS.txt'),'unchanged');
   const dir=stageDownloads(bundle);
+  assert.equal(fs.readFileSync(path.join(legacy,'SHA256SUMS.txt'),'utf8'),'unchanged');
+  for(const file of bundle.files){
+    assert.equal(file.key,'reset/lite/v'+version+'/'+file.name);
+    assert.equal(file.url,defaultBase+'/lite/v'+version+'/'+file.name);
+  }
   assert.equal(dir,path.join(dist,'downloads/reset'));
   assert.deepEqual(JSON.parse(fs.readFileSync(path.join(dir,'latest.json'))),bundle.manifest);
-  const sums=fs.readFileSync(path.join(dir,'v'+version,'SHA256SUMS.txt'),'utf8');
+  const sums=fs.readFileSync(path.join(dir,'lite','v'+version,'SHA256SUMS.txt'),'utf8');
   for(const platform of ['mac','windows']){
     const item=bundle.manifest.downloads[platform];
     const file=path.join(dist,'downloads',new URL(item.url).pathname);
     assert.equal(fs.statSync(file).size,item.bytes);
-    assert.ok(item.url.startsWith(defaultBase+'/v'+version+'/'));
+    assert.ok(item.url.startsWith(defaultBase+'/lite/v'+version+'/ResetYet-Lite-'+version+'-'));
     assert.ok(sums.includes(item.sha256+'  '+path.basename(file)+'\n'));
   }
 });

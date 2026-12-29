@@ -16,7 +16,7 @@
 
 [查看生效弹窗和悬浮倒计时](docs/previews/notification.png)
 
-1. 解压对应平台的文件。Mac 打开「蹬了么.app」，Windows 在解压后的完整文件夹内运行 蹬了么.exe。Mac 包适用于 Apple 芯片，使用本地临时签名，未经 Apple 公证。Windows 包适用于 x64，未签名。
+1. 官网默认提供轻量版。请先退出原版再解压。Apple 芯片 Mac 打开「蹬了么轻量版.app」，Windows x64 保留完整文件夹，运行「蹬了么轻量版.exe」。详见[安装与切换](preview/guide/start.md)。
 2. 打开菜单栏或托盘里的「蹬了么」，选「查额度重置」。首页展示最近核实过的公告，右上角的时钟图标和托盘的「重置日志」都能打开历史。日志按北京时间排列，可以点击线索来源和「原帖」。
 3. 「设置 → 提醒」可预览弹窗，调整颜色阈值、提示音、额度记录、登录自启和 Claude Code 监听。预览不发系统通知，也不写入日志。系统横幅取决于系统通知权限，弹窗独立显示。登录自启默认关闭，退出应用或电脑关机时无法监听。
 4. 预告需要手动确认。有明确截止时间时，点「知道了，保持倒计时」缩成可拖动的悬浮条。倒计时只显示非零单位，如 1 天 2 小时、2 小时 5 分、9 分。剩余时间向上取整到分钟，默认在预告时间段剩余 20% 和 5% 时变橙、变红。变色、个人周期刷新、倒计时归零都不会触发通知。
@@ -65,6 +65,25 @@ npm run test:guide
 npm run package
 ```
 
-使用 npm start 从源码启动。打包脚本在 macOS 默认构建 Apple 芯片 Mac 和 Windows x64 两个压缩包，在 Windows 默认构建 Windows x64。可运行 npm run package -- mac 或 npm run package -- win 单独构建。产物在 dist 目录。
+使用 npm start 从源码启动 Electron 原版。原版打包脚本在 macOS 默认构建 Apple 芯片 Mac 和 Windows x64 两个压缩包，在 Windows 默认构建 Windows x64。可运行 npm run package -- mac 或 npm run package -- win 单独构建。产物在 dist 目录。
 
 VitePress 说明站源文件在 [preview](preview/index.md)。运行 npm run docs:serve 从本机预览构建产物。桌面打包时自动构建并包含帮助页面，应用内离线阅读不需要单独运行服务器。用 --guide 参数启动应用可同时打开指南。
+
+## 构建轻量版
+
+轻量版使用 Tauri 和系统网页组件。它和常规版共用提醒逻辑、桌面界面及离线说明，构建产物单独放在 `dist/lite/`。官网默认提供轻量版，并保留原版 1.2.1 的下载链接。
+
+- Apple 芯片 Mac 使用系统 WebKit，要求 macOS 13.3 或更新版本。解压后打开「蹬了么轻量版.app」。本地临时签名，未经 Apple 公证。
+- Windows x64 需要 [Microsoft Edge WebView2 运行时](https://developer.microsoft.com/microsoft-edge/webview2/)。解压整个文件夹后运行「蹬了么轻量版.exe」，保留同目录的 DLL 文件。程序未签名。
+- 切换前请先从托盘退出常规版，避免收到两份提醒。首次打开会复制常规版的设置和重置日志，以后分别保存。旧版的登录自启不会被修改。轻量版的自启初始关闭，若要长期切换请在旧版中关闭自启。
+- 轻量版数据目录名为 `app.yuke.quota.lite`，位于 macOS 的 `~/Library/Application Support` 或 Windows 的 `%APPDATA%` 下。切回常规版时，轻量版新增的日志不会自动合并。
+
+构建需要 Node.js、Rust（Mac 打包还需要 Python 3）和相应平台的 [Tauri 开发环境](https://v2.tauri.app/start/prerequisites/)。在 Apple 芯片 Mac 或 Windows x64（MSVC）上，运行下列命令生成当前系统的 ZIP 和 SHA-256 校验文件。
+
+```sh
+npm --prefix preview ci
+npm run package:lite
+cargo test --release --locked --manifest-path lite/Cargo.toml
+```
+
+用 `--lite-smoke` 启动轻量版可在内存里回放预告、余额变化、重置生效及悬浮条。该测试不访问公告站、读取个人账号或发送真实通知。正常退出码为 0。

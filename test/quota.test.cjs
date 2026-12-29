@@ -47,3 +47,14 @@ test('skip other accounts and stop at a balance increase even without a confirma
   assert.equal(quota.due(w,start+15*minute),undefined);
   assert.equal(JSON.stringify(w).includes('demo-account'),false);
 });
+test('imported snapshots match the same digest in the WebView build and reject a changed account',()=>{
+  const w={recent:[plan()]};
+  const event=quota.begin(w,'plan',start);
+  quota.snapshot(w,'plan',limits(68),start,true);
+  const {accountId,...native}=limits(46);
+  native.accountDigest=require('node:crypto').createHash('sha256').update(accountId).digest('hex');
+  quota.snapshot(w,'plan',native,start+5*minute,false);
+  quota.snapshot(w,'plan',{...native,accountDigest:'another'},start+10*minute,false);
+  assert.deepEqual(event.samples.map(s=>s.values[1].remaining),[68,46]);
+  assert.equal(JSON.stringify(w).includes(accountId),false);
+});

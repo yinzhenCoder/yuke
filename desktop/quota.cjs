@@ -1,5 +1,4 @@
 'use strict';
-const { createHash } = require('node:crypto');
 const { normalize } = require('./engine.cjs');
 const { groupRounds } = require('./rounds.cjs');
 
@@ -26,7 +25,8 @@ function due(w,now) {
 function snapshot(w,id,limits,now,initial) {
   const event=w.recent.find(e=>e.id===id);
   if (!event || event.product!=='Codex' || !event.notified) return;
-  const account=limits.accountId ? createHash('sha256').update(String(limits.accountId)).digest('hex') : '';
+  // Native WebView host strips the ID before crossing the IPC boundary.
+  const account=limits.accountId ? require('node:crypto').createHash('sha256').update(String(limits.accountId)).digest('hex') : limits.accountDigest || '';
   if (event.account!==undefined && event.account!==account) return;
   const windows=normalize(limits).filter(b=>b.id.startsWith('codex/') && b.remaining!=null && (!b.at || b.at>now));
   if (!windows.length) return;

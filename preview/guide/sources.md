@@ -26,6 +26,6 @@ Codex 关注 [@thsottiaux](https://x.com/thsottiaux) 和 [@OpenAIDevs](https://x
 
 ## 数据保存在哪里
 
-「蹬了么」把设置、原帖、通知去重标记和已采集的额度保存在本机的 state.json 文件中。macOS 默认位于 `~/Library/Application Support/蹬了么/`，Windows 通常位于 `%APPDATA%\蹬了么\`。从「重置了没」或「余刻」升级时，会继续使用原有的本地数据目录。若 Codex 提供账户 ID，「蹬了么」会保存其摘要来区分账号。若未提供，则无法识别切号。
+「蹬了么」把设置、原帖、通知去重标记和已采集的额度保存在本机的 state.json 文件中。轻量版在 macOS 使用 `~/Library/Application Support/app.yuke.quota.lite/`，在 Windows 使用 `%APPDATA%\app.yuke.quota.lite\`。首次启动时从「蹬了么」「重置了没」或「余刻」的原版目录复制已有记录，此后独立保存。若 Codex 提供账户 ID，「蹬了么」会保存其摘要来区分账号。若未提供，则无法识别切号。
 
 「蹬了么」不把个人余额、模型配置或聊天内容发给公告站。自动检查不调用模型。个人额度通过本机已登录的 Codex 读取，平时不会自动读取。可在 **设置 → 提醒** 关闭后续记录。手动点击余额仍可查询当次读数。

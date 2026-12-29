@@ -26,10 +26,8 @@ jobs:
       matrix:
         include:
           - runner: macos-15
-            target: mac
             platform: macOS-arm64
           - runner: windows-2025
-            target: win
             platform: Windows-x64
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 30
@@ -40,13 +38,13 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 22
-      - run: npm ci --no-audit --no-fund
       - run: npm --prefix preview ci --no-audit --no-fund
-      - run: npm run package -- ${{ matrix.target }}
+      - run: npm run package:lite
+      - run: cargo test --release --locked --manifest-path lite/Cargo.toml
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: desktop-${{ matrix.platform }}
-          path: dist/ResetYet-*-${{ matrix.platform }}.zip
+          path: dist/lite/ResetYet-Lite-*-${{ matrix.platform }}.zip
           if-no-files-found: error
           compression-level: 0
           retention-days: 7
@@ -65,8 +63,8 @@ jobs:
         with:
           pattern: desktop-*
           merge-multiple: true
-          path: dist
-      - run: for file in dist/*.zip; do unzip -tq "$file"; done
+          path: dist/lite
+      - run: for file in dist/lite/*.zip; do unzip -tq "$file"; done
         shell: bash
       - run: npm run release:prepare
         env:
@@ -100,7 +98,7 @@ jobs:
         with:
           pattern: desktop-*
           merge-multiple: true
-          path: dist
+          path: dist/lite
       - if: vars.YUKE_SERVER_DOWNLOADS_ENABLED == 'true'
         run: bash deploy/site.sh downloads
         env:

@@ -4,16 +4,8 @@ const path = require('node:path');
 const { randomUUID } = require('node:crypto');
 const { execFile } = require('node:child_process');
 const run = require('node:util').promisify(execFile);
-const { resolvePreset } = require('./engine.cjs');
+const {argumentsFor}=require('./arguments.cjs');
 
-function argumentsFor(models, prefs) {
-  resolvePreset(models, prefs);
-  const args=[];
-  if (prefs.useModel) args.push('--model',prefs.model);
-  if (prefs.useSpeed) args.push('-c','service_tier='+prefs.speed);
-  if (prefs.useEffort) args.push('-c','model_reasoning_effort='+prefs.effort);
-  return args;
-}
 function shellQuote(s) {
   return "'" + s.replaceAll("'", "'\\''") + "'";
 }

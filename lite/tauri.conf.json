@@ -1,0 +1,8 @@
+{
+  "productName": "蹬了么",
+  "version": "../package.json",
+  "identifier": "app.yuke.quota.lite",
+  "build": { "frontendDist": "frontend" },
+  "app": { "macOSPrivateApi": true, "windows": [], "withGlobalTauri": true },
+  "bundle": { "icon": ["../assets/tray.png", "../assets/icon.icns", "../assets/icon.ico"] }
+}

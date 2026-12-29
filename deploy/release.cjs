@@ -23,33 +23,33 @@ async function prepare({dist=path.join(project,'dist'),tag='v'+version,base=defa
   if(!notes) notes=JSON.parse(fs.readFileSync(path.join(__dirname,'notes.json'),'utf8'))[version];
   if(!Array.isArray(notes)||!notes.length||notes.some(line=>typeof line!=='string'||!line.trim())) throw Error('请补充当前版本更新说明');
   const files=[];
-  const manifest={version,publishedAt:now.toISOString(),changelog:notes,downloads:{}};
+  const manifest={version,edition:'lite',publishedAt:now.toISOString(),changelog:notes,downloads:{}};
   for(const [platform,label] of Object.entries(builds)){
-    const name='ResetYet-'+version+'-'+label+'.zip';
-    const file=path.join(dist,name);
+    const name='ResetYet-Lite-'+version+'-'+label+'.zip';
+    const file=path.join(dist,'lite',name);
     const fd=fs.openSync(file,'r');
     const header=Buffer.alloc(4);
     try {fs.readSync(fd,header,0,4,0);} finally {fs.closeSync(fd);}
     if(header.readUInt32LE()!==0x04034b50) throw Error('无效的压缩包 '+name);
     const hash=await digest(fs.createReadStream(file));
-    const url=base+'/'+tag+'/'+name;
+    const url=base+'/lite/'+tag+'/'+name;
     manifest.downloads[platform]={url,...hash};
-    files.push({file,name,key:'reset/'+tag+'/'+name,url,...hash});
+    files.push({file,name,key:'reset/lite/'+tag+'/'+name,url,...hash});
   }
-  const dir=path.join(dist,'release',tag);
+  const dir=path.join(dist,'release','lite-'+tag);
   fs.mkdirSync(dir,{recursive:true});
   const checksums=files.map(f=>f.sha256+'  '+f.name+'\n').join('');
   const sums=path.join(dir,'SHA256SUMS.txt');
   fs.writeFileSync(sums,checksums);
   fs.writeFileSync(path.join(dir,'latest.json'),JSON.stringify(manifest,null,2)+'\n');
-  files.push({file:sums,name:'SHA256SUMS.txt',key:'reset/'+tag+'/SHA256SUMS.txt',url:base+'/'+tag+'/SHA256SUMS.txt',...await digest(fs.createReadStream(sums))});
+  files.push({file:sums,name:'SHA256SUMS.txt',key:'reset/lite/'+tag+'/SHA256SUMS.txt',url:base+'/lite/'+tag+'/SHA256SUMS.txt',...await digest(fs.createReadStream(sums))});
   return {manifest,files,dir};
 }
 
 // Provide a self-contained Nginx document root. No network or COS dependencies.
 function stageDownloads({manifest,files,dir}) {
   const root=path.resolve(dir,'../../downloads/reset');
-  const target=path.join(root,'v'+manifest.version);
+  const target=path.join(root,'lite','v'+manifest.version);
   fs.mkdirSync(target,{recursive:true});
   for(const {file,name} of files)
     fs.copyFileSync(file,path.join(target,name),fs.constants.COPYFILE_FICLONE);

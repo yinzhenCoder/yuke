@@ -14,3 +14,7 @@ preview/.vitepress/cache/
 *.mobileprovision
 state.json
 .npmrc
+
+lite/target/
+lite/gen/
+lite/frontend/

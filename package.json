@@ -20,7 +20,9 @@
     "package": "node scripts/package.cjs",
     "check:account": "node scripts/check-account.cjs",
     "test:ui": "electron scripts/ui-test.cjs",
-    "icons": "electron scripts/icons.cjs"
+    "icons": "electron scripts/icons.cjs",
+    "prepackage:lite": "npm run docs:build",
+    "package:lite": "node scripts/package-lite.cjs"
   },
   "devDependencies": {
     "@electron/packager": "18.3.6",
