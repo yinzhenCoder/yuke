@@ -2,6 +2,7 @@ use std::time::Duration;
 use tauri::Url;
 
 const LATEST: &str = "https://whenreset.app/api/v1/latest.json";
+const ARCHIVE: &str = "https://codex-resets.com/resets.json";
 const WIRE: &str = "https://quotawire.com/feed.xml";
 
 fn original(s: &str) -> bool {
@@ -17,7 +18,7 @@ fn original(s: &str) -> bool {
 }
 
 fn allowed(s: &str) -> bool {
-    if matches!(s, LATEST | WIRE) {
+    if matches!(s, LATEST | WIRE | ARCHIVE) {
         return true;
     }
     let Ok(url) = Url::parse(s) else { return false };
@@ -87,7 +88,7 @@ mod tests {
     #[test]
     fn allow_only_known_public_feeds_and_official_posts() {
         let post="https://publish.x.com/oembed?url=https%3A%2F%2Fx.com%2Fthsottiaux%2Fstatus%2F2134413765903069224&omit_script=true";
-        assert!(allowed(post) && allowed(LATEST) && allowed(WIRE));
+        assert!(allowed(post) && allowed(LATEST) && allowed(WIRE) && allowed(ARCHIVE));
         assert!(!allowed(&post.replace("thsottiaux", "other")));
         assert!(!allowed(
             &post.replace("publish.x.com", "publish.x.com.example.com")

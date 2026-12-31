@@ -22,6 +22,7 @@ function backend() {
     assert.equal(options.credentials,'omit');
     if(f.down.has(uri)) throw Error('offline');
     if(uri===feed.LATEST) return Response.json({products:{codex:f.codex}});
+    if(uri===feed.ARCHIVE) return Response.json({events:[]});
     if(uri===feed.WIRE) return new Response(rss(f.wire));
     assert.equal(new URL(uri).origin,'https://publish.x.com');
     const id=feed.status(new URL(uri).searchParams.get('url')).id;
@@ -108,7 +109,7 @@ test('rate limit persists across manual checks, wake and restart',async()=>{
     await feed.poll(w,{now:before+offset,request:f.request});
   }
   assert.equal(f.calls.filter(x=>x===feed.LATEST).length,4);
-  assert.equal(f.calls.filter(x=>x===feed.WIRE).length,2);
+  assert.equal(f.calls.filter(x=>x===feed.WIRE).length,4);
 });
 test('failed X verification stays pending for retry, no message based on the aggregator alone',async()=>{
   const w=feed.init(),f=backend();
@@ -130,7 +131,7 @@ test('record is neither charged nor marked sent when only hints or estimates cha
   const w=feed.init(),f=backend();
   f.codex={latest_event:null,scheduled:{certainty:'hinted',url:url(plan)},stats:{total:23},next_estimate:'2026-12-20',odds:{p:1}};
   await feed.poll(w,{request:f.request,now:before+3*interval});
-  assert.equal(f.calls.length,2);
+  assert.equal(f.calls.length,3);
   assert.equal(w.queue.length,0);
 });
 test('reject wrong product, untrusted URLs, impersonation, unrelated content and speculation',()=>{

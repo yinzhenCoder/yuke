@@ -3,7 +3,7 @@ import {ref,onMounted} from 'vue'
 const base=import.meta.env.VITE_YUKE_DOWNLOAD_BASE
 const current=ref(null)
 // The last Electron release stays at its original immutable URLs.
-const classicRoot=base+'/v1.2.1'
+const classicRoot=base+'/v1.2.2'
 const platforms=[['mac','macOS · Apple 芯片','macOS-arm64'],['windows','Windows · x64','Windows-x64']]
 onMounted(async()=>{
   // Offline guides and unpublished sites do not contact a download server.
@@ -41,9 +41,9 @@ onMounted(async()=>{
     <ul><li v-for="line of current.changelog" :key="line">{{ line }}</li></ul>
   </details>
   <details v-if="current.lite" class="classic">
-    <summary>下载原版 1.2.1</summary>
+    <summary>下载原版 1.2.2</summary>
     <div class="classicLinks">
-      <a v-for="[key,label,arch] of platforms" :key="key" :href="classicRoot+'/ResetYet-1.2.1-'+arch+'.zip'">{{ label }} ↓</a>
+      <a v-for="[key,label,arch] of platforms" :key="key" :href="classicRoot+'/ResetYet-1.2.2-'+arch+'.zip'">{{ label }} ↓</a>
       <a :href="classicRoot+'/SHA256SUMS.txt'">SHA-256 校验文件 ↗</a>
     </div>
   </details>

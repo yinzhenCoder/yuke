@@ -6,7 +6,7 @@ const MAX_AGE = 24*60*60*1000;
 function cutoff(w,plan) {
   const round=groupRounds(w.recent).find(g=>g.plan?.id===plan.id);
   const next=w.recent.filter(e=>e.kind==='plan' && !e.cardPlan && e.product===plan.product && e.posted>plan.posted);
-  return Math.min(plan.at || plan.posted+MAX_AGE,round?.result?.posted ?? Infinity,...next.map(e=>e.posted));
+  return Math.min(plan.at || plan.posted+MAX_AGE,round?.rollout?.posted ?? Infinity,round?.result?.posted ?? Infinity,...next.map(e=>e.posted));
 }
 function begin(w,id,now) {
   const e=w.recent.find(e=>e.id===id);

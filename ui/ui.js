@@ -100,18 +100,19 @@ function historyView(rounds) {
     const subtitle=el('div',extra,'stepDetail');
     for (const source of item?.sources || []) {
       const link=el('button',source);
-      link.dataset.act=source==='WhenReset'?'whenreset':'wire';
+      link.dataset.act=source==='WhenReset'?'whenreset':source==='QuotaWire'?'wire':'codexArchive';
       subtitle.append(subtitle.textContent?' · ':'',link);
     }
     block.append(heading,subtitle);
     return block;
   }
-  function readings(wrap,plan,result) {
+  function readings(wrap,plan,result,rollout) {
     const samples=[];
     if (plan?.notified) {
       samples.push(['预告提醒时',plan.initial]);
-      if(!plan.cardPlan && result?.kind!=='card') samples.push([result||plan.closed?'重置前':'最近读数',plan.before]);
+      if(!plan.cardPlan && result?.kind!=='card') samples.push([result?'重置前':plan.closed?'末次读数':'最近读数',plan.before]);
     }
+    if(rollout?.notified && !result) samples.push(['推送提醒时',rollout.initial]);
     if(result?.notified) samples.push([result.kind==='card'?'发卡提醒时':'确认提醒时',result.initial]);
     if(!samples.length) return;
     const buckets=new Map(samples.flatMap(([,s])=>s?.values.map(v=>[v.id,v.name])||[]));
@@ -129,20 +130,24 @@ function historyView(rounds) {
       meter.append(grid);wrap.append(meter);
     }
   }
-  list.replaceChildren(...rounds.map(({plan,result,late,superseded})=>{
-    const current=result||plan;
+  list.replaceChildren(...rounds.map(({plan,rollout,result,phase})=>{
+    const current=result||rollout||plan;
     const isCard=result?.kind==='card'||plan?.cardPlan;
-    const wrap=el('article','','round '+(result?isCard?'issued':'done':'waiting'));
+    const tag=phase==='archived'?'archived':result?isCard?'issued':'done':rollout?'inFlight':'waiting';
+    const wrap=el('article','','round '+tag);
     const title=el('div',current.product+' · '+(isCard?'重置卡':'额外重置'),'roundTitle');
-    title.append(el('span',result?isCard?'已发放':'已生效':superseded?'未核实':'待确认','badge'));
+    const caption={plan:'已预告',waiting:'待确认',rollout:'推送中',archived:'未获确认',card:'已发放',confirmed:'已生效'};
+    title.append(el('span',result?.previousScope?result.previousScope+' 已确认':caption[phase],'badge'));
     const timeline=el('div','','timeline');
-    if(plan) timeline.append(step(plan,'发布预告',result && plan.at?expected(plan):''));
-    if(result) timeline.append(step(result,isCard?'发放重置卡':'确认生效',isCard?'手动使用':'自动重置'));
-    else timeline.append(step(null,superseded?'未找到对应结果':'等待官方确认',late && !superseded?'已过预告时间 · '+dateTime(plan.at):expected(plan)));
+    if(plan) timeline.append(step(plan,'发布预告',plan.extended?'长帖交叉核对':(result||rollout) && plan.at?expected(plan):''));
+    if(rollout) timeline.append(step(rollout,'推送进展',rollout.context?'大部分已推送':rollout.at?expected(rollout):'推送中'));
+    if(result) timeline.append(step(result,isCard?'发放重置卡':'确认生效',isCard?'手动使用':result.previousScope?'仅确认 '+result.previousScope:'官方确认'));
+    else if(phase==='archived') timeline.append(step(null,'未见完成公告','已归档 · 无法确认个人到账'));
+    else timeline.append(step(null,'等待官方确认',phase==='waiting'?'已过预计时间 · '+dateTime(current.at):rollout?'尚未确认全部完成':expected(plan)));
     wrap.append(title,timeline);
-    readings(wrap,plan,result);
-    for (const item of [plan,result]) {
-      if(!item?.text || (!isCard && !item.body?.includes('原帖提及'))) continue;
+    readings(wrap,plan,result,rollout);
+    for (const item of [plan,rollout,result]) {
+      if(!item?.text) continue;
       const details=el('details');
       details.dataset.post=item.id;
       details.open=expanded.has(item.id);
@@ -170,12 +175,14 @@ function render(next) {
   const { event, timer, alert, compact, prefs, models, balances, busy, syncError, errors }=next;
   const changedCatalog = JSON.stringify(models) !== JSON.stringify(state?.models);
   const newAlert = alert && alert.id !== state?.alert?.id;
-  if (newAlert || compact) { armed=false; showPage('home'); }
+  if (newAlert || compact) { armed=false; showPage('home'); $('home').scrollTop=0; }
   if (event?.id !== state?.event?.id) $('quote').open=event?.kind==='card';
-  $('quote').querySelector('summary').textContent=event?.kind==='card'?'重置卡公告原文':'查看官方原文';
+  $('quote').querySelector('summary').textContent=event?.extended?'查看交叉核对的长帖':event?.kind==='card'?'重置卡公告原文':'查看官方原文';
   state=next;
   const isClaude=event?.product==='Claude Code';
   const surface=$('surface');
+  $('home').style.maxHeight=Math.min(750,screen.availHeight-30)+'px';
+  $('checkInfo').classList.toggle('issue',!!errors.length);
   surface.classList.toggle('compact',compact);
   surface.classList.toggle('hasAlert',!!alert);
   surface.classList.toggle('cardNotice',event?.kind==='card' && !!(alert||next.pinned));
@@ -187,45 +194,80 @@ function render(next) {
   close.title=next.tracking||next.pinned?'缩成悬浮条':'隐藏到托盘';
   close.setAttribute('aria-label',close.title);
   document.querySelector('.brand span:last-child').textContent=isClaude?'Claude Code':'Codex';
-  const timed=timer && timer.minutes>0 && (alert || next.tracking);
-  const lastCheck=Math.max(next.latestChecked||0,next.wireChecked||0);
+  const phase=next.phase;
+  const round=next.rounds.find(r=>(r.result||r.rollout||r.plan).id===event?.id && !(r.result||r.rollout)?.context);
+  const active=['plan','rollout','waiting'].includes(phase);
+  const isCard=event?.cardPlan || event?.kind==='card';
+  const timed=timer?.minutes>0 && active;
+  const lastCheck=next.checked;
   const suffix=event?.timing==='around'?' 左右':event?.timing==='at'?'':' 前';
-  const featured=alert||next.pinned;
-  $('label').textContent=timed?(event.timing==='before'?'距预告截止时间':event.cardPlan?'距预计发卡时间':'距预计重置时间'):featured?event.kind==='card'?'官方重置卡':'官方额外重置':'官方公告监听';
-  setHidden('miniClose',!next.pinned);
-  setHidden('pinResult',!(alert && next.pending===1 && event.kind!=='plan' && !next.tracking));
-  if(next.pinned) {
-    delete $('miniTime').dataset.value;
-    const time=document.createElement('small');
-    time.textContent=dateTime(event.posted).slice(-5);
-    $('miniTime').replaceChildren(event.kind==='card'?'已发卡':'已生效',time);
-    $('miniOpen').title=event.title+' · '+dateTime(event.posted)+'（UTC+8）';
-  }
+  const featured=!!(alert||next.pinned||next.tracking||active);
+  const names={plan:'已预告',rollout:'推送中',confirmed:'已生效',waiting:'待确认',card:'已发放',archived:'未获确认'};
+  const stamp=ms=>dateTime(ms).slice(-5);
+  const stage=names[phase];
+  surface.dataset.phase=phase||'idle';
+  $('label').textContent=timed?(phase==='rollout'?'距预计推送完成':event.cardPlan?'距预计发卡时间':event.timing==='before'?'距预告截止时间':'距预计重置时间'):featured?(isCard?'官方重置卡':'官方额外重置'):'官方公告监听';
+  setHidden('miniClose',!compact);
+  const single=alert && next.pending===1 && alert.id!=='demo';
+  const keep=single && active && !next.tracking;
+  setHidden('dismiss',!keep);
+  setHidden('pinResult',!(single && !active && !next.tracking));
   if (timed) {
     $('timer').classList.remove('words');
     countdown($('timer'),timer.minutes,false);
     countdown($('miniTime'),timer.minutes,true);
     $('target').textContent=dateTime(event.at)+suffix+'  (UTC+8)';
-    $('miniOpen').title=event.product+' · '+dateTime(event.at)+suffix+'（UTC+8）';
+    $('miniOpen').title=event.product+' · '+stage+' · '+dateTime(event.at)+suffix+'（UTC+8）';
   } else {
     $('timer').className='row digits words';
     delete $('timer').dataset.value;
-    $('timer').textContent=featured ? event.kind==='confirmed'?'已生效':event.kind==='card'?'已发放':timer?'等待确认':'时间待定'
-      : next.checking?'正在核对':errors.length?'等待重试':'监听中';
-    $('target').textContent=featured?dateTime(event.posted)+' 发布  (UTC+8)':lastCheck?'上次检查 '+dateTime(lastCheck)+'  (UTC+8)':'等待首次检查';
+    $('timer').textContent=featured ? stage : next.checking?'正在核对':errors.length?'待核对':'监听中';
+    const detail={plan:'具体时间待定',rollout:'等待完成公告',waiting:'预计时间已过 · 等待官方确认'};
+    $('target').textContent=featured ? detail[phase]||dateTime(event.posted)+' 发布  (UTC+8)' : lastCheck?'上次检查 '+dateTime(lastCheck)+'  (UTC+8)':'等待首次检查';
+    delete $('miniTime').dataset.value;
+    const mini=document.createElement('small');
+    mini.textContent=phase==='plan'?'时间待定':phase==='waiting'?'等公告':event?stamp(event.posted):'';
+    $('miniTime').replaceChildren(phase==='card'?'已发卡':stage||'监听中',mini);
+    $('miniOpen').title=event?event.product+' · '+stage+' · '+dateTime(event.posted)+'（UTC+8）':'展开';
   }
-  $('noticeTitle').textContent=event ? event.title : '暂无可显示的公告';
-  $('clues').textContent=event?.sources?.length?'线索 · '+event.sources.join(' + ')+'   ›':'';
+  const stages=$('stages');
+  stages.hidden=!featured || isCard || alert?.id==='demo';
+  const items=[['plan','预告'],['rollout','推送中'],['confirmed','官方确认']];
+  stages.replaceChildren(...items.map(([key,label])=>{
+    const step=document.createElement('li');
+    const exists=!!round?.[key==='confirmed'?'result':key];
+    step.textContent=label;
+    if(phase===key) step.setAttribute('aria-current','step');
+    else if(exists) step.className='recorded';
+    else if(phase==='confirmed'||(phase==='rollout' && key==='plan')) step.hidden=true;
+    return step;
+  }));
+  for (const hidden of stages.querySelectorAll('li[hidden]')) hidden.remove();
+  if (stages.children.length<2) stages.hidden=true;
+  $('noticeTitle').textContent=event ? (phase==='waiting'||phase==='archived'?event.product+' · 尚无完成公告':event.title) : '暂无可显示的公告';
+  $('clues').textContent=event?.sources?.length?event.sources.join(' · ')+'   ›':'';
   $('clues').hidden=!event?.sources?.length;
-  $('noticeBody').textContent=event ? event.body : '有新公告时，会在这里弹出并等你确认。';
-  $('pending').textContent=next.pending>1?next.pending+' 条':featured?'':next.tracking?'倒计时':'上次公告';
+  $('noticeBody').textContent=phase==='waiting'?'已过预计时间。仍在核对官方消息，个人额度请看用量页。':
+    phase==='archived'?'上轮已归档，未找到明确的完成公告。':event ? event.body : '有新公告时，会在这里弹出并等你处理。';
+  $('pending').textContent=next.pending>1?next.pending+' 条':alert?'未读':next.tracking?'悬浮中':featured?'已读':'上次公告';
   $('published').textContent=event?dateTime(event.posted)+' 发布 · UTC+8':'';
   $('originalText').textContent=event?.text || '';
   setHidden('quote',!event?.text);
   document.querySelector('.sourceLine').hidden=!event?.url;
   document.querySelector('[data-act=original]').dataset.id=event?.id || '';
   setHidden('ack',!alert);
-  if (alert) $('ackLabel').textContent=next.pending>1?'确认并查看下一条':alert.id==='demo'?'结束预览':timed?'知道了，保持倒计时':'知道了，收回托盘';
+  if (alert) $('ackLabel').textContent=next.pending>1?'已读，下一条':alert.id==='demo'?'结束预览':keep?(timed?'已读，保留倒计时':'已读，保留悬浮'):'已读，收回托盘';
+  $('ack').dataset.act=keep?'pinResult':'ack';
+  const count=[next.latestChecked,next.wireChecked,next.archiveChecked].filter(v=>v && v===lastCheck).length;
+  $('checkInfo').textContent=next.checking?'正在核对公告…':lastCheck?stamp(lastCheck)+' 检查 · '+count+'/3 个来源':'等待首次检查';
+  $('checkInfo').title='查看来源与待核对的原帖';
+  $('checkNow').disabled=next.checking;
+  $('uncertain').replaceChildren(...next.pendingPosts.map(post=>{
+    const button=document.createElement('button');
+    button.type='button'; button.dataset.act='original'; button.dataset.id=post.id;
+    button.textContent=post.product+' · '+stamp(post.posted)+' '+(post.reason||'等待核对')+' ↗';
+    return button;
+  }));
   const primary=balances.find(b=>b.id.startsWith('codex/'))||balances[0];
   const balance=primary?.remaining;
   const valid=balance!=null;
@@ -244,8 +286,9 @@ function render(next) {
   setHidden('status',!status);
   document.querySelector('.actions').hidden=isClaude;
   $('latestChecked').textContent=next.latestChecked?dateTime(next.latestChecked)+' · 每 5 分钟':'每 5 分钟';
-  $('wireChecked').textContent=next.wireChecked?dateTime(next.wireChecked)+' · 每 15 分钟':'每 15 分钟';
-  $('sourceStatus').textContent=errors.join(' · ')||'两个来源按原帖 ID 去重，通过 X 公开接口核对作者和正文。';
+  $('wireChecked').textContent=next.wireChecked?dateTime(next.wireChecked)+' · 每 5 分钟':'每 5 分钟';
+  $('archiveChecked').textContent=next.archiveChecked?dateTime(next.archiveChecked)+' · 每 5 分钟':'每 5 分钟';
+  $('sourceStatus').textContent=errors.join(' · ')||'按原帖 ID 去重。长帖需同时匹配 X 的开头和两份存档中的结尾。';
   $('modelState').textContent=next.loadingModels?'正在读取可用模型…':syncError;
   historyView(next.rounds);
   presetUI();
@@ -315,9 +358,15 @@ document.addEventListener('click',async e=>{
   try {
     switch(action) {
       case 'back': showPage('home'); break;
+      case 'sourcePage': settings('source'); break;
+      case 'check':
+        if (Date.now()<state.nextCheck) toast('刚刚检查过，下次检查 '+dateTime(state.nextCheck));
+        else await call('check');
+        break;
       case 'settingsPage': settings('alerts'); break;
       case 'presetPage': settings('preset'); break;
       case 'original': await call(action,button.dataset.id); break;
+      case 'dismiss':
       case 'pinResult':
       case 'ack': await call(action,state.alert?.id); break;
       case 'log': showPage('log'); break;

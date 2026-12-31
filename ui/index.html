@@ -39,12 +39,14 @@
       <div class="bottom">
         <div id="alert" role="status">
           <div class="row"><span data-icon="bell"></span><strong id="noticeTitle"></strong><span id="pending"></span></div>
-          <button class="clues" data-act="log" id="clues"></button>
+          <ol id="stages" aria-label="本轮进度"></ol>
           <p id="noticeBody"></p>
+          <button class="clues" data-act="log" id="clues"></button>
           <details id="quote"><summary>查看官方原文</summary><p id="originalText"></p></details>
           <div class="row sourceLine"><span id="published"></span><button class="row textlink" data-act="original">原帖<span data-icon="external"></span></button></div>
           <div class="ackActions">
             <button class="primary row wide" id="ack" data-act="ack"><span data-icon="check"></span><span id="ackLabel"></span></button>
+            <button id="dismiss" data-act="dismiss" hidden>收回托盘</button>
             <button id="pinResult" data-act="pinResult" hidden>保留悬浮</button>
           </div>
         </div>
@@ -60,6 +62,10 @@
             <button id="preset" class="row" data-act="togglePreset" aria-pressed="false"><span data-icon="check"></span><span id="presetName">仅本次用预设</span></button>
             <button class="editPreset" data-act="presetPage" data-icon="down" title="配置一次性预设"></button>
           </div>
+        </div>
+        <div class="checkLine row">
+          <button class="row" id="checkInfo" data-act="sourcePage"></button>
+          <button class="row" id="checkNow" data-act="check"><span data-icon="refresh"></span>检查公告</button>
         </div>
       </div>
     </div>
@@ -108,6 +114,8 @@
           <p>核对官方 X 原帖后才提醒。启用余额记录时，只在 Codex 提醒时及预告期间读取本机额度。</p>
           <div class="line"><button class="row textlink" type="button" data-act="whenreset">WhenReset<span data-icon="external"></span></button><span id="latestChecked"></span></div>
           <div class="line"><button class="row textlink" type="button" data-act="wire">QuotaWire<span data-icon="external"></span></button><span id="wireChecked"></span></div>
+          <div class="line"><button class="row textlink" type="button" data-act="codexArchive">Codex Resets<span data-icon="external"></span></button><span id="archiveChecked"></span></div>
+          <div id="uncertain"></div>
           <p id="sourceStatus"></p>
           <button class="textlink row" type="button" data-act="log"><span data-icon="history"></span>查看重置日志</button>
           <p class="credits">历史档案来自 <button type="button" data-act="codexArchive">codex-resets.com</button> 和 <button type="button" data-act="claudeArchive">claude-resets.com</button></p>

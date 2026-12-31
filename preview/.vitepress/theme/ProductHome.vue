@@ -3,8 +3,9 @@ import {ref,computed} from 'vue'
 import {version} from '../../../package.json'
 import {shot} from './shots.js'
 const scenes=[
- ['alert','预告弹窗','有了明确的预告时间，点确认就能保留倒计时。'],
+ ['alert','预告弹窗','有明确时间就能保留倒计时，时间待定时也可以悬浮。'],
  ['mini','悬浮倒计时','圆环显示上次读到的余额，右侧显示距预告时间还有多久。'],
+ ['rollout','推送中','正在分批推送。到点后等待官方确认。'],
  ['delivered','生效确认','官方确认后弹窗再次出现。可以收回托盘，也可以保留悬浮。'],
  ['result-mini','生效悬浮','小窗保留确认时间和余额快照。点右侧 × 即可收起。'],
  ['card','重置卡','示例发卡公告。是否用卡由你决定，「蹬了么」不会替你领取或使用。']
@@ -14,11 +15,11 @@ const logs=[
  ['log','已生效','同一轮预告和确认放在一起。三个百分比分别来自预告提醒、重置前末次读数和确认提醒。'],
  ['card-log','已发卡','发卡与自动重置分开显示。收到重置卡不代表个人额度已经恢复。']
 ]
-const index=ref(2)
+const index=ref(0)
 const pane=ref(0)
 const current=computed(()=>scenes[index.value])
 const features=[
- ['alerts','桌面提醒','确认预告、拖动悬浮条，设置倒计时变色的时机。','M5 10a7 7 0 1 1 14 0c0 5 2 6 2 8H3c0-2 2-3 2-8m5 11h4'],
+ ['alerts','桌面提醒','标记已读、拖动悬浮条，设置倒计时变色的时机。','M5 10a7 7 0 1 1 14 0c0 5 2 6 2 8H3c0-2 2-3 2-8m5 11h4'],
  ['history','重置日志','按轮次核对官方原帖和提醒前后的个人额度。','M5 3h14v18H5zM9 8h6M9 12h6M9 16h4'],
  ['presets','一次性预设','分别选择模型、思考等级和速度，只用于下一次对话。','M4 7h6m4 0h6M4 17h11m4 0h1M10 5h4v4h-4zM15 15h4v4h-4z']
 ]
@@ -29,7 +30,7 @@ const features=[
     <div class="introCopy">
       <div class="platforms"><span>蹬了么 {{ version }}</span>macOS &nbsp; / &nbsp; Windows</div>
       <h1>额度重置时<br><em>在桌面提醒你</em></h1>
-      <p>跟踪 Codex 和 Claude Code 的官方额外重置公告。有预告时显示悬浮倒计时，官方确认后再提醒一次。</p>
+      <p>跟踪 Codex 和 Claude Code 的官方额外重置公告。预告、推送进展和官方确认分开展示，有明确时间才显示倒计时。</p>
       <div class="actions">
         <a class="start" href="/guide/start.html">快速上手 <span aria-hidden="true">→</span></a>
         <a class="more" href="#rounds">查看重置日志 ↓</a>

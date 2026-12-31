@@ -4,7 +4,7 @@
 const core = require('./engine.cjs');
 const feed = require('./whenreset.cjs');
 const quota = require('./quota.cjs');
-const { groupRounds } = require('./rounds.cjs');
+const { groupRounds, latest } = require('./rounds.cjs');
 
 function createController(store, host) {
   const clock = host.clock ?? Date.now;
@@ -26,21 +26,24 @@ function createController(store, host) {
     const now = clock();
     const alert = activeAlert();
     if (alert && shownId !== alert.id) { clearBalance(); pinnedResult=null; }
-    if (watch.floating && watch.floating.at <= now) {
-      watch.floating = null;
-      save();
-      if (compact && !alert) hide();
-    }
     const recent = quota.history(watch,now).filter(e => store.prefs.claude || e.product === 'Codex');
-    const shown = alert || watch.floating || pinnedResult || recent[0];
-    const event = recent.find(e=>e.id===shown?.id) || shown;
-    const timer = event?.at && (alert || watch.floating) ? core.progress({at:event.at, duration:event.at-event.posted},store.prefs,now) : null;
+    const rounds = groupRounds(recent,now);
+    const active=rounds.find(r=>!r.result && r.phase!=='archived');
+    const shown=alert || watch.floating || pinnedResult || (active ? latest(active) : recent[0]);
+    const event=recent.find(e=>e.id===shown?.id) || shown;
+    const round=rounds.find(r=>latest(r).id===event?.id && !latest(r).context);
+    const phase=round?.phase || event?.kind;
+    const timer=event?.at && ['plan','rollout'].includes(phase)
+      ? core.progress({at:event.at,duration:event.at-event.posted},store.prefs,now) : null;
+    const pendingPosts=watch.retry.filter(e=>now-e.posted<86400000 && (store.prefs.claude || e.product==='Codex'))
+      .map(({id,product,posted,sources,reason})=>({id,product,posted,sources,reason}));
     const state = {
       prefs:store.prefs, models, busy, loadingModels, syncError, balances, syncedAt, diskError:host.error(),
       event, timer, alert:alert ? {id:alert.id} : null, pending:watch.queue.length, compact:compact && !alert,
       latestChecked:watch.latestChecked, wireChecked:watch.wireChecked,
       errors:watch.errors, checking:polling, tracking:!!watch.floating, pinned:!!pinnedResult,
-      rounds:groupRounds(recent,now)
+      rounds, phase, pendingPosts, archiveChecked:watch.archiveChecked,
+      checked:watch.checked, nextCheck:(watch.attempted||0)+feed.INTERVAL
     };
     const json = JSON.stringify(state);
     if (!force && lastSent === json) return;
@@ -96,6 +99,10 @@ function createController(store, host) {
       const entry=quota.due(watch,clock());
       if (entry) await record(entry);
     }
+    if (watch.floating && !watch.queue.length && groupRounds(watch.recent,clock()).some(r=>latest(r).id===watch.floating.id && r.phase==='archived')) {
+      if (compact) hide();
+      else { watch.floating=null; save(); }
+    }
     if (host.visible() || watch.floating) publish();
   }
   async function check() {
@@ -107,6 +114,7 @@ function createController(store, host) {
       await feed.poll(watch,{ now:clock(), request:host.request,
         claude:store.prefs.claude, save });
       if (!store.prefs.claude) watch.queue=watch.queue.filter(e=>e.product==='Codex');
+      if (compact && !watch.queue.length && !watch.floating && !pinnedResult) hide();
       if (watch.queue.length) {
         compact=false;
         preview=null;
@@ -179,10 +187,11 @@ function createController(store, host) {
       case 'ready':
         ready=true;
         publish(true);
-        if (watch.floating && watch.floating.at > clock()) reveal();
+        if (watch.floating && !activeAlert()) reveal();
         if (host.autoPoll) void heartbeat();
         break;
       case 'rendered': onRendered(payload); return;
+      case 'check': await check(); return;
       case 'compact': collapse(); return;
       case 'hide': hide(); return;
       case 'expand': expand(); break;
@@ -190,10 +199,18 @@ function createController(store, host) {
       case 'models': if (!models.length) await readLocal(true); break;
       case 'pinResult': {
         const event=watch.queue[0];
-        if (!event || event.id!==payload || event.kind==='plan' || watch.queue.length!==1 || watch.floating) return;
-        if (!feed.acknowledge(watch,payload,clock())) return;
-        pinnedResult=event;
+        if (!event || event.id!==payload || watch.queue.length!==1 || watch.floating) return;
+        if (!feed.acknowledge(watch,payload,clock(),true)) return;
+        if (!watch.floating) pinnedResult=event;
         compact=true;
+        break;
+      }
+      case 'dismiss': {
+        if (watch.queue[0]?.id!==payload || watch.queue.length!==1) return;
+        const prior=watch.floating;
+        if (!feed.acknowledge(watch,payload,clock())) return;
+        watch.floating=prior;
+        collapse();
         break;
       }
       case 'ack':
@@ -222,7 +239,7 @@ function createController(store, host) {
       }
       case 'clearFolder': store.prefs.folder=''; break;
       case 'original': {
-        const event=[...watch.queue,watch.floating,...watch.recent].find(e=>e?.id===payload);
+        const event=[...watch.queue,watch.floating,...watch.recent,...watch.retry].find(e=>e?.id===payload);
         const post=feed.status(event?.url);
         if (!post || post.id!==payload) throw Error('原帖链接不可用。');
         await host.open(post.url);

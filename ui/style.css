@@ -191,3 +191,32 @@ footer .primary{font-size:13px;min-width:122px;margin-left:auto}
 .meterValues div:last-child strong{color:var(--tag)}
 .meterValues time{font-size:10px;letter-spacing:-.15px;font-variant-numeric:tabular-nums}
 #logNote{font-size:11px;margin:11px 0 0}
+
+/* One primary action handles the notification. The timeline reflects public evidence only. */
+#stages{display:flex;align-items:center;padding:0;margin:11px 0 8px;list-style:none;font-size:11px;color:#a1b1bc}
+#stages li{display:flex;align-items:center;gap:5px;white-space:nowrap}
+#stages li:nth-child(n+2){flex:1}
+#stages li:nth-child(n+2):before{content:"";flex:1;height:1px;background:#ffffff2b;margin:0 4px 0 9px}
+#stages li:after{content:"";order:-1;width:6px;height:6px;border-radius:50%;box-shadow:inset 0 0 0 1px #a1b1bc}
+#stages li:before{order:-2}
+#stages li[aria-current],#stages li.recorded{color:var(--accent)}
+#stages li[aria-current]:after,#stages li.recorded:after{background:currentColor;box-shadow:none}
+#stages li[aria-current]:after{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 15%,transparent)}
+#pending{display:flex;font-size:11px;white-space:nowrap;color:var(--sub)}
+.hasAlert #pending{color:var(--accent)}
+#surface[data-phase=waiting]{--accent:var(--amber)}
+#surface[data-phase=rollout][data-stage=normal],#history .inFlight{--accent:#91d6ff;--tag:#91d6ff}
+#history .archived{--tag:#aabac5}
+#surface.hasAlert .actions>.primary{color:var(--mint);background:#94f1cf0d;border:1px solid #94f1cf42}
+#dismiss{height:36px;border-radius:12px;padding:0 13px;border:1px solid #ffffff32;color:#e1e9ec;font-weight:550}
+#dismiss:hover{background:#ffffff10}
+.checkLine{justify-content:space-between;font-size:11px;color:var(--sub);margin:13px 0 -4px}
+#checkInfo{gap:6px}
+#checkInfo:before{content:'';width:5px;height:5px;background:var(--mint);border-radius:50%}
+#checkInfo.issue:before{background:var(--amber)}
+#checkNow{gap:4px}
+#checkNow svg{width:12px}
+#uncertain button{display:block;color:var(--amber);font-size:12px;margin-top:7px;text-align:left}
+#uncertain{max-height:92px;overflow:auto}
+#home{overflow:auto;scrollbar-width:thin}
+#originalText{white-space:pre-line}

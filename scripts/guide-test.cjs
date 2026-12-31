@@ -29,7 +29,7 @@ async function test(){
   await new Promise(resolve=>web.once('did-finish-load',resolve));
   await wait(500);
   await shot('guide');
-  assert.equal(await run('document.querySelectorAll(".sceneButtons button").length'),5);
+  assert.equal(await run('document.querySelectorAll(".sceneButtons button").length'),6);
   await run('document.querySelector(".sceneButtons button").click()');
   assert.match(await run('document.querySelector(".appShot img").src'),/alert\./);
   await run('document.querySelector(".logChoices button:nth-child(2)").click(); document.querySelector(".rounds").scrollIntoView()');

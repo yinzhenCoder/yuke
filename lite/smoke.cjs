@@ -9,7 +9,8 @@ function setup(host) {
     read:async()=>({limits:{rateLimits:{primary:{usedPercent:[32,52,0][reads++],windowDurationMins:10080}}}}),
     async request(url) {
       let text;
-      if(url.includes('whenreset.app')) text='{"products":{"codex":{"latest_event":null}}}';
+      if(url.includes('codex-resets.com')) text='{"events":[]}';
+      else if(url.includes('whenreset.app')) text='{"products":{"codex":{"latest_event":null}}}';
       else if(url.includes('quotawire.com')) text='<rss><title>QuotaWire</title>'+posts.map(id=>
         '<item><guid>codex-'+id+'</guid>Source: https://x.com/thsottiaux/status/'+id+'</item>').join('')+'</rss>';
       else {

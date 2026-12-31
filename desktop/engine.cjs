@@ -18,10 +18,10 @@ function restore(saved) {
   s.position = saved.position ?? null;
   if (saved.watch) s.watch = {...s.watch, ...saved.watch};
   for (const event of s.watch.recent) {
-    if (event.kind!=='plan' || 'timing' in event || !event.text) continue;
+    if (s.watch.rules===watch.RULES || !event.text) continue;
     const ref=watch.status(event.url);
     const updated=ref && watch.classify({...ref,sources:event.sources},event.text);
-    if (updated?.kind==='plan' && updated.at) Object.assign(event,updated);
+    if (updated && updated.id===event.id) Object.assign(event,updated);
   }
   const restoreEvent=e=>e && (s.watch.recent.find(r=>r.id===e.id)||e);
   s.watch.queue=s.watch.queue.map(restoreEvent);

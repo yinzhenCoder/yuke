@@ -6,8 +6,8 @@
 | --- | --- | --- |
 | 官网与指南 | [reset.msfpswlai.cn](https://reset.msfpswlai.cn/) | `/srv/yuke/current` 指向某个 `releases/` 子目录 |
 | 下载清单 | [dl.msfpswlai.cn/reset/latest.json](https://dl.msfpswlai.cn/reset/latest.json) | `/srv/yuke/downloads/reset/latest.json` |
-| 轻量版文件 | `https://dl.msfpswlai.cn/reset/lite/v1.2.1/` 下的 ZIP 和 SHA256SUMS.txt | `/srv/yuke/downloads/reset/lite/v1.2.1/` |
-| 原版文件 | `https://dl.msfpswlai.cn/reset/v1.2.1/` 下的 ZIP 和 SHA256SUMS.txt | `/srv/yuke/downloads/reset/v1.2.1/` |
+| 轻量版文件 | `https://dl.msfpswlai.cn/reset/lite/v1.2.2/` 下的 ZIP 和 SHA256SUMS.txt | `/srv/yuke/downloads/reset/lite/v1.2.2/` |
+| 原版文件 | `https://dl.msfpswlai.cn/reset/v1.2.2/` 下的 ZIP 和 SHA256SUMS.txt | `/srv/yuke/downloads/reset/v1.2.2/` |
 
 ## 本地构建
 
@@ -28,7 +28,7 @@ npm run release:stage
 - 使用 Rust 分别在 Apple 芯片 Mac 和 Windows x64 构建[轻量版](../README.md#构建轻量版)。将 `ResetYet-Lite-<版本>-macOS-arm64.zip` 和 `ResetYet-Lite-<版本>-Windows-x64.zip` 放在 `dist/lite/` 后运行 `release:stage`。生成的 `dist/downloads/reset/latest.json` 会指向 `lite/v<版本>/`，原版目录保持不变。本地命令不会上传文件。
 - Mac 版使用临时签名，尚未经过 Apple 公证。Windows x64 版未经签名。下载后可在解压前用 `shasum -a 256 文件名.zip` 或 PowerShell 的 `Get-FileHash -Algorithm SHA256 文件名.zip` 对照 SHA256SUMS.txt。
 
-官网默认展示清单中的轻量版，下载区另提供原版 1.2.1。更新已有下载站时，请先按 [Nginx 配置](nginx.conf.example) 加入轻量版路径并保留原版规则。原版 1.2.1 和轻量版 1.2.1 各有独立的校验文件。后续发布请递增版本号。
+官网默认展示清单中的轻量版，下载区另提供原版 1.2.2。更新已有下载站时，请先按 [Nginx 配置](nginx.conf.example) 加入轻量版路径并保留原版规则。原版 1.2.2 和轻量版 1.2.2 各有独立的校验文件。后续发布请递增版本号。
 
 ## 首次部署到 Linux
 

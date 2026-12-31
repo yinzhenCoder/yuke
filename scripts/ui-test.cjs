@@ -18,6 +18,7 @@ async function run() {
   const url=id=>'https://x.com/thsottiaux/status/'+id;
   const { win,check,heartbeat,publish,store,expand }=boot({dir, now:()=>now, notify:n=>notifications.push(n.id),
     request:async u=>{
+      if (u.includes('codex-resets.com')) return Response.json({events:[]});
       if (u.includes('whenreset.app')) return Response.json({ products:{codex:{latest_event:null}} });
       if (u.includes('quotawire.com')) return new Response('<rss><title>QuotaWire</title>'+items.map(id=>'<item><guid>codex-'+id+'</guid><description>Source: '+url(id)+'</description></item>').join('')+'</rss>');
       const post=new URL(u).searchParams.get('url');
@@ -155,6 +156,46 @@ async function run() {
   await click('[data-act=back]');
   await click('#ack');
   assert.equal(win.isVisible(),false);
+  // Mixed announcements and uncertain dates must work through the same real UI.
+  const rollout=fake('in-flight',now+1000,'The reset is rolling out. It will be propagated by 7pm PST.');
+  now=rollout.posted+1000;
+  assert.ok(rollout.at>now);
+  store.watch.recent.unshift(rollout);
+  store.watch.queue.push(rollout);
+  publish();await wait(300);
+  await shot('rollout');
+  await click('#ack');
+  now=rollout.at+1000;
+  publish(); await wait(220);
+  assert.match(await exec('document.getElementById("miniTime").textContent'),/待确认/);
+  await shot('overdue-mini');
+  await click('#miniOpen');
+  await shot('overdue');
+  assert.match(await exec('document.getElementById("noticeBody").textContent'),/已过预计时间/);
+  const untimed=fake('untimed',now+1000,'One more reset was scheduled. See you tomorrow.');
+  untimed.sources=['WhenReset','QuotaWire','Codex Resets'];
+  untimed.extended=true;
+  now+=2000;
+  store.watch.recent.unshift(untimed);
+  feed.enqueue(store.watch,untimed,now);
+  publish();await wait(250);
+  assert.equal(await exec('document.getElementById("timer").textContent'),'已预告');
+  await shot('untimed');
+  await click('#ack');
+  await shot('untimed-mini');
+  assert.equal(await exec('document.getElementById("miniTime").textContent'),'已预告时间待定');
+  await click('#miniOpen');
+  await click('[data-act=log]');
+  await shot('timeline');
+  await click('[data-act=back]');
+  const final=fake('final',now+1000,'Reset is live.');
+  now+=2000;store.watch.recent.unshift(final);
+  feed.enqueue(store.watch,final,now);publish();await wait(230);
+  assert.equal(await exec('document.getElementById("timer").textContent'),'已生效');
+  assert.equal(store.watch.floating,null);
+  await click('#ack');
+  assert.equal(win.isVisible(),false);
+  assert.deepEqual(notifications.slice(-3),['in-flight','untimed','final']);
   console.log('Desktop UI passed');
 }
 app.whenReady().then(run).then(() => app.quit(), err => { console.error(err); app.exit(1); });
